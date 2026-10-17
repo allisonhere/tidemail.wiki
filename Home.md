@@ -22,4 +22,4 @@ TideMail is a keyboard-first email client for the terminal. Start with [installa
 - [Build your first plugin](Plugin-Getting-Started)
 - [Development flags](Development-flags) and [Google OAuth release setup](Google-OAuth-release)
 
-The wiki is a readable copy of the [documentation in the TideMail repository](https://github.com/allisonhere/tidemail/tree/main/docs). The repository is the source of truth. These pages were copied from commit `65f889c`.
+The wiki is a readable copy of the [documentation in the TideMail repository](https://github.com/allisonhere/tidemail/tree/main/docs). The repository is the source of truth. Each page links to its source revision at the bottom.

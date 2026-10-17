@@ -1,4 +1,4 @@
-# Passwords and API keys
+# Accounts and authentication
 
 TideMail stores IMAP and SMTP passwords, AI API keys, and OAuth refresh tokens
 in the system keychain. It uses `secret-tool` on Linux and Keychain on macOS.
@@ -10,6 +10,20 @@ If `secret-tool` is unavailable on Linux, TideMail writes these secrets to
 `~/.config/tidemail/config.toml`. Keep that file private. Windows has no
 keychain support yet, so it always stores these secrets in
 `%USERPROFILE%\.config\tidemail\config.toml`.
+
+## Find server settings
+
+In the account manager (`M`), the email or login is the first form row. For a
+**Custom** account, enter an email address and move to the next row. TideMail
+looks for server settings in DNS SRV records, known MX providers, and the
+domain's HTTPS autoconfig file. Check the result before saving. Press `Ctrl+L`
+to look up again and replace the server settings.
+
+Changing or clearing the address removes settings from its previous lookup.
+Server values you edited yourself stay in the form. See [First run](First-run)
+for the lookup order and the limits on accepted servers.
+
+## Account passwords
 
 - Gmail: Google Account → Security → App passwords (requires 2-Step Verification),
   or sign in with OAuth (below)
@@ -87,4 +101,4 @@ Kerberos (GSSAPI).
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/guide.md)
+[Source in TideMail at `64b0ddc`](https://github.com/allisonhere/tidemail/blob/64b0ddc7006d80556f86974f913802cb927602b9/docs/guide.md)
