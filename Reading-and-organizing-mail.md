@@ -114,6 +114,10 @@ nothing is classified and nothing goes online.
   needed.
 - It leaves as soon as someone else's reply arrives, and returns when you
   answer again.
+- On a new install, only mail you send after TideMail was first set up can
+  start a wait, so the first sync of years of Sent mail doesn't fill the view
+  with old, already-handled conversations. Existing installs keep their
+  current waits.
 - Mail in Inbox, Sent, Archive, and other folders counts, so archiving a
   conversation doesn't hide it. Trash, Spam, and Drafts are ignored.
 - Mail between your own addresses, and mail only to robots or lists
@@ -216,4 +220,4 @@ pulls the next 100 from the server, so you can page back as far as it goes.
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/guide.md)
+[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)

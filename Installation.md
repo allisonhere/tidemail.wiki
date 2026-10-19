@@ -48,6 +48,13 @@ If your launcher or installer asks for an icon URL instead (Omarchy's TUI
 installer does), use the 1024×1024 PNG with a transparent background:
 `https://raw.githubusercontent.com/allisonhere/tidemail/main/images/tidemail-icon.png`
 
+## Man page
+
+`man tidemail` shows the command-line reference. The installer puts the page in
+`~/.local/share/man/man1`; the Arch package installs it system-wide. Anywhere
+else, `tidemail man | man -l -` prints the page that matches the version you
+are running.
+
 ## Build from source
 
 ```bash
@@ -59,4 +66,4 @@ go build -o tidemail .
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/guide.md)
+[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)

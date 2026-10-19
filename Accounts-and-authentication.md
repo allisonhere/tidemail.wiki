@@ -36,6 +36,14 @@ for the lookup order and the limits on accepted servers.
 
 If you expose an app password, revoke it and create a new one.
 
+**Typing a password in a window of its own (optional).** On the account form,
+press `Alt+P` on the Password row to enter the password in your desktop's
+native dialog (`zenity` or `kdialog`, whichever is installed) instead of the
+terminal field. The password never appears in a command line or log, and
+Cancel leaves the stored password unchanged. The dialog is not offered over
+SSH, without a display, or when neither program is installed; the terminal
+field always works.
+
 Gmail currently requires an app password while Google approval is pending. Turn
 on 2-Step Verification, generate one at
 [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords),
@@ -101,4 +109,4 @@ Kerberos (GSSAPI).
 
 ---
 
-[Source in TideMail at `64b0ddc`](https://github.com/allisonhere/tidemail/blob/64b0ddc7006d80556f86974f913802cb927602b9/docs/guide.md)
+[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)

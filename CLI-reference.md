@@ -95,6 +95,21 @@ tidemail send --to me@example.com --subject "Validate" \
 print the message body or create a draft. Preview requires a controlling terminal
 and displays private message content there, including BCC recipients.
 
+## Templates
+
+`tidemail templates list` prints the canned replies you can use: the built-ins
+plus the `.md` and `.txt` files in the templates folder next to `config.toml`
+(`~/.config/tidemail/templates`), the same ones the F6 picker in compose offers.
+`--json` returns them as `{"templates":[{"name","subject"}]}`.
+
+`tidemail send --template Thanks --to "Priya <p@example.com>"` fills the body.
+Tags are filled as in compose: `{first_name}` and `{name}` come from the display
+name on the first `--to` address (`{first_name}` is "there" when it has none),
+`{my_name}` is the sending account's name, and `{date}` is today. Unknown tags
+stay as written. Nothing else changes: without `--yes` the result is a draft,
+and `--template` cannot be combined with `--body`, `--file` or `--markdown`.
+Creating and editing templates is done in the app (F6) or as files.
+
 ## Drafts
 
 `draft create` saves a local draft using the selected account. It accepts the
@@ -396,6 +411,14 @@ the current screen. The top-level command menu quits. Unfinished compose content
 uses the existing save/discard confirmation; during a send countdown, `q` undoes
 the queued send. In text fields and the Ripple body editor, `q` remains text.
 
+## Man page
+
+`man tidemail` shows a reference for the commands, options, exit codes, files and
+environment variables on this page. The installer puts it in
+`~/.local/share/man/man1`, and the Arch package installs it system-wide.
+`tidemail man` prints the page that is built into the binary, so
+`tidemail man | man -l -` works anywhere and always matches the version you run.
+
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/cli.md)
+[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/cli.md)

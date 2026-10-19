@@ -78,6 +78,37 @@ Enable Vim keys under Settings → Editor if you prefer modes, motions, counts,
 operators such as `dw`, `cw`, and `dd`, and a command line. `:w` sends the
 message, while `:q` cancels it.
 
+Replies and forwards quote the readable text of an HTML message, not its markup,
+and a forward keeps the original's attachments.
+
+## Templates
+
+Press `F6` in compose (the footer shows `f6 templates` in every field) to open
+the template picker: canned replies you can insert at the cursor. The built-ins
+are **Thanks**, **Got it**, **Out of office**, **Propose a meeting**, **Polite
+decline** and **Follow up**. Choose one with `←`/`→` or `↑`/`↓` (the highlighted
+template is previewed in the message area, tags shown as written) and press
+`Enter` to insert it as one undo step. The subject is set only if it is empty.
+Without an `F6` key, use **Insert template…** in the command palette.
+
+- `e` edits the highlighted template in place: `Ctrl+S` saves it, `Esc`
+  discards the edit. Editing a built-in saves your own copy, which replaces it.
+- `n` saves the message you are writing as a new template: type a name and
+  press `Enter`. Quoted text in a reply or forward is left out. Names can't
+  repeat, start with `.`, or contain `/`, `\` or `:`.
+- Tags are filled when you insert: `{first_name}` (first word of the first
+  recipient's display name, or "there"), `{name}` (the full display name),
+  `{my_name}` (the sending account's name) and `{date}` (today). Unknown tags
+  stay as written.
+
+Templates are plain files. Any `.md` or `.txt` file in the `templates` folder
+next to `config.toml` (`~/.config/tidemail/templates`) is a template named after
+the file without its extension, and a file named like a built-in replaces it.
+A file may start with a `---` block holding `subject: ...`; the rest is the
+body. Files over 64 KiB, hidden files and files that are not UTF-8 text are
+ignored. `tidemail templates list` and `tidemail send --template NAME` use the
+same templates; see the [CLI reference](CLI-reference).
+
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/guide.md)
+[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)

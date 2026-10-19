@@ -24,6 +24,13 @@ Use the existing Google project for initial development:
    go run .
    ```
 
+Setting **both** variables is also what turns Google sign-in on: without them
+TideMail keeps it off for everyone, whatever the project's state, until Google
+approves the Gmail scope. `--disable-google-oauth` still forces it off.
+
+While the project is in Testing, Google expires the test user's refresh token
+after 7 days. Sign in again when TideMail reports the Google sign-in as ended.
+
 These exports now override saved settings, including empty credentials left by
 older versions. No config-file edit is needed. Both values must belong to the
 same client. Nonempty environment values take precedence over saved custom
@@ -86,4 +93,4 @@ References:
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/google-oauth.md)
+[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/google-oauth.md)
