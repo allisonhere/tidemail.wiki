@@ -15,10 +15,60 @@ Type `#` and a tag name to search by the tags shown on message rows:
 `#github`, `#billing`, or any other category, and `#reply`, `#urgent`, or
 `#important`. Tags match as you type (`#git` already finds `#github`), several
 tags must all match, and they combine with words: `invoice #billing` finds
-billing mail mentioning an invoice. Your corrections count, so a message you
-recategorized is found under its new tag, not the plugin's. In the content pane, `Ctrl+E` shows
-the full headers and authentication results. `Ctrl+U` opens the mailing list's
+billing mail mentioning an invoice. Mail tags also match their IMAP keyword or
+local name: `#$label4` or `#"To Do"`. Quote names containing spaces or punctuation.
+Your corrections count, so a recategorized message is found under its new tag.
+In the content pane, `Ctrl+E` shows the full headers and authentication results. `Ctrl+O` shows the message's
+complete source exactly as the server stores it, fetched fresh and without
+marking the message read; press `c` there to copy all of it to the clipboard.
+It also works from the message list and the command palette ("View message
+source"). `Ctrl+U` opens the mailing list's
 unsubscribe option when the message provides one.
+
+## Thunderbird / IMAP mail tags
+
+TideMail recognizes message tags stored as IMAP keywords, including Thunderbird's
+five default tags: Important, Work, Personal, To Do, and Later. Custom keywords
+initially appear under their identifiers. Thunderbird keeps tag names and colors
+in its own settings, so TideMail cannot obtain custom names or colors from IMAP.
+Tags appear below the date and sender in the message pane as well as on message
+rows. Under **Settings → Display → Message tags**, turn off **Show tags in
+message header** to hide only that content-pane row.
+
+With a message highlighted or open, press `e` to correct its classification.
+Use `↑`/`↓` to choose **Category** and `←`/`→` to select a choice. Important, Work,
+Personal, To Do, and Later appear alongside the existing categories, with one
+Personal choice. `Enter` saves the compatible tag to the server first, then saves
+the local category correction. Other categories remain local.
+
+`[x]` marks tags already saved on the server. `Space` explicitly adds or removes
+the selected compatible tag. Existing custom tags also appear in the Category
+choices; `Enter` adds one without changing the local category, and `Space`
+toggles it. A new category never removes other tags. **No category**, **Use plugin
+decision**, and `r` reset local corrections only; use `Space` to remove a server
+tag. Removing a tag does not change a local classification correction.
+
+A collapsed conversation edits only its representative message. Server changes
+require a connection and support for the keyword. A failed server write does not
+save a new local category correction. Cached tags remain visible offline, and
+Thunderbird changes appear after a normal or manual sync. `+N` on a message row
+indicates tags that do not fit. Open `e` to browse their names.
+
+Under **Settings → Display → Tag names and colors**, use `←`/`→` to choose an
+account, `↑`/`↓` to choose a discovered tag, `e` to rename its local label, `c` to
+choose its color, or `r` to use the theme color. These changes affect only
+TideMail, not Thunderbird's settings or server assignments. There is no keyword
+entry form.
+
+**Settings → Display → Tag style → Tag icons** shows colored tag-shaped glyphs
+in message rows. This requires a Nerd Font with the Font Awesome tag glyph
+`U+F02B` (``); disabling icons uses `#`. Settings previews the style, and the
+editor keeps readable names. Existing style preferences stay unchanged until
+you choose another style. This option changes appearance only.
+
+AI/JEV behavior is unchanged and does not assign IMAP tags automatically.
+Automatic Thunderbird profile import, offline queued edits, and bulk tagging are
+not supported.
 
 ## Managing folders
 
@@ -220,4 +270,4 @@ pulls the next 100 from the server, so you can page back as far as it goes.
 
 ---
 
-[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)
+[Source in TideMail at `1f049cb`](https://github.com/allisonhere/tidemail/blob/1f049cb08938743ddf1148df554d2065fc5c84c7/docs/guide.md)

@@ -62,9 +62,10 @@ mail automatically, and does not affect that.
 
 A plugin that also declares the `annotations` permission can attach short
 notes to a message, such as "needs reply" or "category: github". TideMail
-stores them in its local cache and shows them as tags in message rows, the
-same way in every folder and view: `↩ REPLY`, `! URGENT`, `◆ IMPORTANT`, and
-the category name (`GITHUB`). On narrower screens tags shrink to their
+stores them in its local cache and shows them as tags in message rows. When
+enabled, they also appear below the date and sender in the content pane:
+`↩ REPLY`, `! URGENT`, `◆ IMPORTANT`, and the category name (`GITHUB`). On
+narrower screens tags shrink to their
 symbols, with the category becoming a single glyph chosen for that category
 (`↩ ◆ ⚙` for github), then to a plain `#github`, or disappear before the
 subject does. Each plugin run replaces
@@ -73,27 +74,33 @@ clears them. **Message annotations** in the palette lists all of a message's
 annotations. Running a plugin can move messages into or out of Needs You at once;
 snoozed messages stay snoozed, and Waiting on Them does not use annotations.
 
-With a message highlighted or open, press `e` to edit its tags. You can also
+### Local classification corrections
+
+Press `e` to open the classification editor. You can also
 search the command palette for **Edit tags / Correct classification**, or press
-`e` in **Message annotations**. Use `↑`/`↓` to choose a field, `←`/`→` to
-choose a value, and `Enter` to save it. You can correct needs reply, urgency,
+`e` in **Message annotations**.
+Use `↑`/`↓` to choose a field, `←`/`→` to choose a value, and `Enter` to save it. You can correct needs reply, urgency,
 importance, or category. A correction overrides every plugin for that field,
 while the original plugin annotations remain visible. **Use plugin decision**
 or **Reset all corrections** removes the local decision. Corrections survive
-plugin reruns, annotation cleanup, and plugin removal. They never leave your
-computer: they are not sent to Jev, TypeSafe, or any plugin with a message.
+plugin reruns, annotation cleanup, and plugin removal. They are not sent to Jev, TypeSafe, or any plugin with a message. Deliberately
+selecting a Thunderbird-compatible category also saves its tag to the mail
+server, as described above.
 The one exception is report plugins that declare permission to read
 classifications (`annotations_query` and `analytics_read`). Those can see a
 message's current classification, including that it came from your
 correction. Reports with `analytics_read` also see corrected categories as
 part of category totals.
 
-Choose how tags look under **Settings → Display → Appearance → Annotation
-Tags**:
+Choose how tags look under **Settings → Display → Appearance → Message
+tags**:
+
+- **Show tags in message header**: turn the content-pane tag row on or off;
+  message-list tags are unaffected.
 
 - **Tag style**: use `←`/`→` on the single picker to choose **Pills (Square)**,
   **Pills (Round)**, **Pills (None)**, **Compact**, **Plain**, or
-  **Glyph Pills (Round)**. The picker
+  **Glyph Pills (Round)**, or **Tag icons**. The picker
   names and previews every choice. Square pills pad each side, Round uses
   rounded caps (needs a Nerd Font), and None removes the padding. Compact uses
   colored text such as `↩REPLY #github`; Plain uses uncolored
@@ -101,7 +108,7 @@ Tags**:
   glyph (for example, ⚙ for GitHub or ✉ for newsletters) inside rounded
   colored pills, even when full labels would fit. Unknown categories use ●;
   disabling icons uses ASCII markers. On narrow rows the caps may drop to
-  preserve subject space.
+  preserve subject space. Tag icons uses a colored tag glyph, or `#` with icons disabled.
 - **Tag colors** opens an editor for the background and foreground of each
   tag: needs reply, urgency, importance, the default category color, and the
   known categories (github, shipping, security, calendar, newsletter, support,
@@ -180,4 +187,4 @@ plugin, see [`plugins.md`](https://github.com/allisonhere/tidemail/wiki/Plugin-o
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/guide.md)
+[Source in TideMail at `1f049cb`](https://github.com/allisonhere/tidemail/blob/1f049cb08938743ddf1148df554d2065fc5c84c7/docs/guide.md)

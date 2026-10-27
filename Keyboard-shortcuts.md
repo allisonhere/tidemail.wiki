@@ -24,6 +24,9 @@
 | `d` in Drafts | Delete selected draft |
 | `r` | Reply to the selected or open message |
 | `Ctrl+R` | Reply all to the selected or open message |
+| `e` | Correct classification and manage tags for the current message |
+| `Space` in Category | Toggle the selected server tag, preserving other assignments |
+| `e` / `c` / `r` in Tag names and colors | Rename a discovered tag locally, choose its color, or use the theme color |
 | `x` | Mark selected message(s) read |
 | `*` | Toggle star (IMAP `\Flagged`) on selected message(s); syncs to the server |
 | `a` | Archive selected message |
@@ -47,6 +50,7 @@
 | `Alt+P` | Previous content link |
 | `Alt+P` on the account form's Password row | Enter the password in a native dialog (`zenity` or `kdialog`) |
 | `Ctrl+E` | Toggle email headers on/off |
+| `Ctrl+O` | View the message source; `c` copies it, `Esc` closes |
 | `Ctrl+F` | Find in message |
 | `v` / `V` | Visual select line range / whole message |
 | `` ` `` | AI summary |
@@ -137,4 +141,4 @@ Things to know:
 
 ---
 
-[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)
+[Source in TideMail at `1f049cb`](https://github.com/allisonhere/tidemail/blob/1f049cb08938743ddf1148df554d2065fc5c84c7/docs/guide.md)

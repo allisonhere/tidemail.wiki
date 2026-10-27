@@ -7,6 +7,12 @@ each pane. When disabled, those rows disappear to make more room for content;
 the focused pane's title and shortcuts appear in the bottom status line instead.
 Global message search uses a dedicated row above message subjects while active.
 
+**Needs You in sidebar** and **Waiting on Them in sidebar** (both on by default)
+hide those two rows when turned off. Only the row goes away: nothing is deleted,
+`Z` snooze and dismissals still work, and turning the setting back on restores the
+view as it was. If you turn off the view you have open, TideMail returns to the
+Unified Inbox.
+
 **Mouse support** is off by default, so your terminal's own native
 click-drag text selection and copy keep working untouched. Turn it on to use:
 
@@ -32,7 +38,7 @@ Clicks and the wheel do nothing while Settings, the Account Manager, Compose, or
 any other overlay is open. Turning mouse support on trades away your terminal's
 native click-drag text selection while it's enabled.
 
-- Display: theme, icons, annotation tag style and colors, date format, mark-read behavior, focus line, show sender, unread-first ordering, actionable links, reading width, browser command, density, show email headers, desktop notifications, mouse support, and quit confirmation
+- Display: theme, icons, tag style and colors, message tags (header row, tag names and colors), Needs You and Waiting on Them sidebar rows, date format, mark-read behavior, focus line, show sender, unread-first ordering, actionable links, reading width, browser command, density, show email headers, desktop notifications, mouse support, and quit confirmation
 - Editor: compose keys, vim keys, spell check and its language, send delay, and maximum delivery attempts
 - CLI: quit after send or draft, skip the review step, and the default signature for the interactive `tidemail cli` wizard
 - Accounts: connection details, From address, signature, color, and sync interval.
@@ -57,4 +63,4 @@ white dotted border only while Support is open.
 
 ---
 
-[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)
+[Source in TideMail at `1f049cb`](https://github.com/allisonhere/tidemail/blob/1f049cb08938743ddf1148df554d2065fc5c84c7/docs/guide.md)
