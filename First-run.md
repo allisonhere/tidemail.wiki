@@ -89,4 +89,4 @@ it. Use `-1` if you want an account to refresh only when you press `s`.
 
 ---
 
-[Source in TideMail at `64b0ddc`](https://github.com/allisonhere/tidemail/blob/64b0ddc7006d80556f86974f913802cb927602b9/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)

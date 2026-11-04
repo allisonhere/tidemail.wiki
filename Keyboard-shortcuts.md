@@ -27,7 +27,7 @@
 | `e` | Correct classification and manage tags for the current message |
 | `Space` in Category | Toggle the selected server tag, preserving other assignments |
 | `e` / `c` / `r` in Tag names and colors | Rename a discovered tag locally, choose its color, or use the theme color |
-| `x` | Mark selected message(s) read |
+| `x` | Toggle selected message(s) read/unread |
 | `*` | Toggle star (IMAP `\Flagged`) on selected message(s); syncs to the server |
 | `a` | Archive selected message |
 | `d` | Delete selected message |
@@ -41,17 +41,18 @@
 | `t` | Toggle starred-first sort (starred messages float to the top) |
 | `X` | In Needs You: dismiss the message; in Waiting on Them: stop waiting (mail and tags untouched) |
 | `Z` | Snooze from Needs You / Waiting on Them (local only); in Snoozed: unsnooze |
-| `Ctrl+Z` | Cancel a queued send; in Needs You or Waiting on Them, undo the latest dismiss or stop; otherwise undo the latest pending delete, archive, or move |
+| `Ctrl+Z` | Cancel a send still in its delay; in Needs You or Waiting on Them, undo the latest dismiss or stop; otherwise undo the latest pending delete, archive, or move |
 | `O` | Open the Outbox |
-| `o` or `Enter` | Open link on the focus line (falls back to the selected content link) |
+| `o` or `Enter` | Open an explicitly selected LINKS entry or a visible link deliberately focused with the keyboard |
 | `Ctrl+U` | Unsubscribe from the mailing list for the open message |
 | `Ctrl+U` in compose | Cycle the sending account; focus From and press `Enter` to open the account picker |
-| `Ctrl+N` / `Alt+N` | Next content link |
-| `Alt+P` | Previous content link |
+| `Ctrl+N` / `Alt+N` | Select the next LINKS entry and scroll it into view |
+| `Alt+P` | Select the previous LINKS entry and scroll it into view |
 | `Alt+P` on the account form's Password row | Enter the password in a native dialog (`zenity` or `kdialog`) |
 | `Ctrl+E` | Toggle email headers on/off |
 | `Ctrl+O` | View the message source; `c` copies it, `Esc` closes |
-| `Ctrl+F` | Find in message |
+| `Ctrl+B` | View the whole message in your browser (remote content blocked) |
+| `Ctrl+F` | Find in message; Find/Replace when composing in the body |
 | `v` / `V` | Visual select line range / whole message |
 | `` ` `` | AI summary |
 | In the summary overlay | `C` copies, `M` saves a `.md` file to the AI save path, `z` toggles quoted text, `Esc` closes |
@@ -62,6 +63,7 @@
 | `Ctrl+D` | Save attachments to folder |
 | `Ctrl+G` | AI grammar & spell check (compose). The preview fits the screen and scrolls with `↑`/`↓`, `PgUp`/`PgDn`, and `Home`/`End`; `y` accepts, `n` or `Esc` cancels |
 | `F7` | Offline spell check (compose); needs Settings → Editor → Spell check |
+| `Alt+M` in compose | Maximize the compose panel across the full terminal; press again to restore. The application status bar is hidden; compose notifications (including autosave failures) appear in the composer footer. Each new compose, reply, forward, or reopened draft starts compact. |
 | `F6` in compose | Template picker; `Enter` inserts, `e` edits, `n` saves the message as a new template |
 | `D` | Decrypt and verify the open PGP message (needs a PGP plugin) |
 | `Alt+S` / `Alt+E` in compose | Sign / encrypt the message with PGP (needs a PGP plugin); `F8` / `F9` also work if your terminal or desktop doesn't claim them |
@@ -107,7 +109,9 @@ available yet.
 **Sending.** In compose, press `Alt+S` to sign and `Alt+E` to encrypt (also in
 the command palette; `F8` and `F9` work too if your terminal or desktop doesn't
 claim them). Each press shows `PGP encrypt: on` (or `sign`, or `off`) on the
-status line, and the footer shows ✓ when one is on. If you see no message, the
+footer's state line; turning encryption on adds a reminder that the subject is
+not encrypted. The `⌥S Sign` and `⌥E Encrypt` toggles at the right of that line
+show `●` when on and `○` when off, and stay visible beside long messages. If you see no message, the
 key never reached TideMail; use the palette instead. They are per message and
 start off. When you press send, the plugin signs or encrypts first (your
 passphrase prompt may appear then), and only then is the message queued, so
@@ -141,4 +145,4 @@ Things to know:
 
 ---
 
-[Source in TideMail at `1f049cb`](https://github.com/allisonhere/tidemail/blob/1f049cb08938743ddf1148df554d2065fc5c84c7/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)

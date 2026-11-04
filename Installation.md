@@ -66,4 +66,4 @@ go build -o tidemail .
 
 ---
 
-[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)

@@ -124,6 +124,11 @@ tidemail draft create --account ACCOUNT_ID --to user@example.com \
 The result contains `state: drafted` and the draft ID. Open the client to edit or
 send the draft. A dedicated CLI draft-edit command is not available.
 
+The inbox composer uses a standalone `⁂` signature-position marker. A CLI-created
+or older draft without that marker sends unsigned when sent from the inbox
+composer. Direct CLI sends and the CLI wizard keep their signature options and
+do not interpret body text as a marker.
+
 ## Cached inbox reads
 
 `messages list` reads the cached unified inbox. `messages search` searches the
@@ -421,4 +426,4 @@ environment variables on this page. The installer puts it in
 
 ---
 
-[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/cli.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/cli.md)

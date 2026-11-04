@@ -42,6 +42,26 @@ its own is not enough: the account form refuses to save one, because SMTP has
 no address to send from and would only fail once the message was already
 queued.
 
+A standalone `⁂` in the compose body marks where your signature will be inserted
+when sending. New messages, replies, forwards, and email-link compositions include
+it automatically; in replies and forwards it appears before quoted correspondence.
+Move the symbol to change placement, or delete it to send without a signature.
+The actual signature stays out of the editor and uses the sending account selected
+when you send. An empty account signature simply removes the marker.
+
+Keep at most one marker, in its own paragraph with blank lines around it. Spaces
+or tabs around it are allowed unless indentation makes it a Markdown code block.
+The symbol is reserved in the interactive body: embedded, duplicated, quoted, or
+code-block markers stop sending with an error rather than being removed silently.
+A `⁂` inside the original message is shown as `⁎` in the quoted text of replies and
+forwards, so it is never mistaken for a marker. Saved templates never include the marker; one inserted into a message that already has it is dropped. Drafts preserve the body as edited; reopening never adds a marker. A draft without
+a marker, including an older draft or a draft created through the CLI, sends
+without an automatically added signature from the inbox composer.
+
+Headless `send` and the separate CLI wizard retain their existing signature flags
+and choices; they do not interpret `⁂` as a marker. Queued messages already contain
+the prepared signature, so retries do not add it again.
+
 The signature is a multi-line box in the account form — press `Enter` for a new
 line, `Tab` to move on, and `Ctrl+S` to save without leaving it. Arrow keys walk
 its lines and step to the next field at the top and bottom. Editing the file by
@@ -82,4 +102,4 @@ open **Accounts** and re-enter that account's server details.
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)

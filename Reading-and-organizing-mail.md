@@ -6,6 +6,9 @@ its contents. Press `Tab` or `Shift+Tab` to move between panes.
 In the message list, press `Space` to select several messages. You can then
 archive them with `a`, delete them with `d`, move them with `m`, or mark them as
 read. Press `A` to select every message in the current view.
+In the sidebar, `R` or `Ctrl+X` marks all messages in the selected mailbox or
+account read on the server, including messages not yet cached. Local state and
+unread badges update after confirmation. Failed mailboxes retain their local state.
 
 Press `/` to search, `u` to show unread mail, and `t` to place starred messages
 first. Search covers subject, sender, recipients, and message body across every
@@ -31,7 +34,9 @@ TideMail recognizes message tags stored as IMAP keywords, including Thunderbird'
 five default tags: Important, Work, Personal, To Do, and Later. Custom keywords
 initially appear under their identifiers. Thunderbird keeps tag names and colors
 in its own settings, so TideMail cannot obtain custom names or colors from IMAP.
-Tags appear below the date and sender in the message pane as well as on message
+Keywords that servers and clients set to describe a message (`$Junk`, `$Forwarded`,
+`$HasAttachment`, `$HasNoAttachment`, and similar) are status flags, not tags, and are
+never shown. Tags appear below the date and sender in the message pane as well as on message
 rows. Under **Settings → Display → Message tags**, turn off **Show tags in
 message header** to hide only that content-pane row.
 
@@ -69,6 +74,60 @@ you choose another style. This option changes appearance only.
 AI/JEV behavior is unchanged and does not assign IMAP tags automatically.
 Automatic Thunderbird profile import, offline queued edits, and bulk tagging are
 not supported.
+
+With **Focus line** on, Up/Down moves the reading highlight. With it off,
+Up/Down scrolls one row. At the bottom, another Down selects the first LINKS
+entry. Arrows then move between entries without wrapping; Up from the first
+clears selection, and the next Up resumes scrolling. Selected LINKS entries
+keep their highlight and chevron in both modes.
+
+`o` or `Enter` opens a selected LINKS entry or a visible link deliberately focused
+with the keyboard. New messages start with no link selected. Clicking a LINKS
+entry selects it without opening it; ordinary body clicks and scrolling never
+open links. `Ctrl+B` views the whole message in your browser. These actions use
+**Browser command** from Settings → Display when one is set.
+
+View in Browser (`Ctrl+B`) works from the message list or reading pane. It fetches
+the original message without marking it read and opens its HTML as a private local
+`.html` file in your browser: the **Browser command** from Settings → Display when
+one is set, otherwise the system default (`xdg-open` on Linux). Messages without
+HTML show a status message. Links are preserved. Remote content is blocked so
+opening a message does not load tracking pixels: remote images, scripts, frames,
+stylesheets, and web fonts are left out, and the status line reports how many
+remote images were dropped. Press `Ctrl+B` again right away to reopen the message
+with remote images loaded; this tells the sender the message was opened, so it only
+happens when you ask. Embedded CID images are not exported. Exports are
+written to a private per-user folder in the system temporary directory and
+deleted automatically after an hour (older ones are also pruned when TideMail
+starts).
+
+When **Actionable links** is enabled in Display settings, the **LINKS** section
+near the end of the message uses links from the displayed representation: HTML
+links for HTML messages, or plain-text URLs when the reader displays plain text.
+It does not combine links from both MIME alternatives. Entries show anchor text
+or `[image: ALT TEXT]`, falling back to the URL when no description is available.
+HTML entries come from anchor destinations and visible body URLs, not metadata,
+image resources, scripts, or comments. A link that only wraps a hidden or 1x1
+tracking pixel is left out. Available Outlook fallback anchor text
+and button-input captions are also used when no ordinary anchor label is
+available. Email actions appear as `[mailto: Approve]` or, without a description,
+`[mailto: email action]`. Deliberately opening one starts TideMail's composer
+using the account that received the source message, including in Unified Inbox.
+If that account is unavailable, TideMail uses your default sender; if no usable
+sender is available, it reports an error. The link can prefill To, CC, BCC,
+subject, and body. All fields remain editable, and the account's normal signature
+is inserted at the `⁂` marker when you send, just as for a new message. Nothing is
+sent until you explicitly send it. `Ctrl+N` / `Alt+N` and `Alt+P`
+select the next or previous entry and scroll it into view; the chevron, highlight,
+and status counter follow together. New messages start unselected: the first Next
+selects the first entry, and the first Previous selects the last. Press `o` or
+`Enter` to open the selected entry. Switching messages or threads clears selection.
+`Ctrl+C` on a LINKS row without a visual selection copies its full destination, even when
+the label is shortened or the URL is too long for a terminal hyperlink. Explicit
+text selections still copy the displayed text. Because the label is chosen by the
+sender, each entry also shows its real destination host in parentheses, and a label
+that names a different site than the link goes to (for example "paypal.com" over a
+link to another domain) is marked with `!`.
 
 ## Managing folders
 
@@ -267,7 +326,15 @@ Search only reaches mail TideMail has cached. The first sync fetches the 100
 most recent inbox messages and 25 messages from other folders, whose attachments
 can make each batch much larger. Moving down past the last message in a folder
 pulls the next 100 from the server, so you can page back as far as it goes.
+Incremental sync also fetches at most 100 messages per page and continues through
+the backlog automatically, keeping its previous sync watermark until complete.
+
+Filter deletes remove the cached message only after the server succeeds; failures
+are reported in TideMail. Remote moves refresh the destination using its server
+message identifiers. Actionable links with terminal controls or Unicode line/paragraph separators are
+rejected. Labels stay on one row so the displayed entry matches its activation
+target. Mail text drops bare carriage returns while retaining CRLF line breaks.
 
 ---
 
-[Source in TideMail at `1f049cb`](https://github.com/allisonhere/tidemail/blob/1f049cb08938743ddf1148df554d2065fc5c84c7/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)

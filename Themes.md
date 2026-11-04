@@ -1,7 +1,7 @@
 # Themes
 
 Press `T` to open the theme picker, or pick one under Settings → Display. There
-are 52 built-in themes in 24 families (Catppuccin, Tokyo Night, Rosé Pine,
+are 51 built-in themes in 23 families (Catppuccin, Tokyo Night, Rosé Pine,
 Gruvbox, Nord, Solarized, Nightfox, Kanagawa, GitHub and others, plus the retro
 `vt100` and `vt52` and three original palettes), grouped by family in the
 picker. `↑`/`↓` preview a theme across the whole app, `Enter` keeps it and saves
@@ -29,4 +29,4 @@ desktop theme — no restart. If Omarchy isn't installed it falls back to
 
 ---
 
-[Source in TideMail at `1f049cb`](https://github.com/allisonhere/tidemail/blob/1f049cb08938743ddf1148df554d2065fc5c84c7/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)

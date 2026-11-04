@@ -10,6 +10,8 @@ its body, and they never change your mail. The one exception is a PGP plugin,
 which you install for that purpose (see
 [PGP encryption and signing](https://github.com/allisonhere/tidemail/wiki/Keyboard-shortcuts#pgp-encryption-and-signing)).
 
+The command hints at the bottom of **Settings → Plugins** wrap to fit the pane.
+
 **Installing plugins.** Open **Settings → Plugins** (or the command palette's
 **Browse available plugins…**) and press `b` to list the official plugins from
 the [tidemail-plugins](https://github.com/allisonhere/tidemail-plugins)
@@ -187,4 +189,4 @@ plugin, see [`plugins.md`](https://github.com/allisonhere/tidemail/wiki/Plugin-o
 
 ---
 
-[Source in TideMail at `1f049cb`](https://github.com/allisonhere/tidemail/blob/1f049cb08938743ddf1148df554d2065fc5c84c7/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)

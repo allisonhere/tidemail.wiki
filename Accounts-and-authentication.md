@@ -91,6 +91,12 @@ flow — a short code you approve at `microsoft.com/devicelogin`), register a
 Microsoft 365 work/school tenants often disable IMAP entirely; an admin must run
 `Set-CASMailbox -ImapEnabled $true` for the mailbox.
 
+OAuth accounts require **IMAP TLS** and encrypted SMTP, including localhost.
+For SMTP port 587, enable **SMTP TLS** (STARTTLS); port 465 uses implicit TLS.
+TideMail rejects plaintext OAuth configurations before connecting or refreshing
+credentials, and never sends the OAuth bearer response over an unencrypted SMTP
+connection.
+
 ## On-premises Exchange Server
 
 A self-hosted Exchange server (2016/2019/Subscription Edition) is **not** the
@@ -109,4 +115,4 @@ Kerberos (GSSAPI).
 
 ---
 
-[Source in TideMail at `9621bf2`](https://github.com/allisonhere/tidemail/blob/9621bf21ddeb0308d282843c23ce3f8b36be599d/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)

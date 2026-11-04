@@ -6,8 +6,10 @@ Select contacts with `Space`, then press `c` to write to them.
 
 Compose suggestions show saved contacts before addresses gathered from your
 mail. vCard imports and exports include names, email addresses, phone numbers,
-organizations, titles, and notes.
+organizations, titles, and notes. Adding or importing an address you already
+saved fills in missing details but never blanks a saved name; edit the contact
+to clear it.
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/guide.md)
+[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)
