@@ -21,8 +21,9 @@ click-drag text selection and copy keep working untouched. Turn it on to use:
   selects that entry; other content clicks only position or focus the reader.
   Press `o` or `Enter` to open a deliberately selected entry.
   While message search is active, clicking its search row resumes editing the query.
-- **Double-click** a message row (or draft) to open it, the same as `Enter`; on a
-  sidebar row it does what `Enter` does there (expand/collapse, or sync the folder).
+- **Double-click** a conversation parent to expand/collapse it; a child, single
+  message, or draft opens. This matches `Enter`. On a sidebar row it also matches
+  `Enter` (expand/collapse, or sync the folder).
 - **Scroll wheel** over the sidebar or message list moves the selection three
   rows at a time; over the reading pane it scrolls three rows and clears link
   selection. With **Focus line** on, keyboard reading resumes in the visible text.
@@ -66,21 +67,26 @@ white dotted border only while Support is open.
 
 Read/unread requests show an animated Braille indicator (four frames per
 second; `~` in plain or icon-disabled display) and lock the affected messages
-against further read/unread changes. Single-message unread-to-read actions
-advance the cursor immediately using the existing navigation rules. Other
+against further read/unread changes. Unread-to-read `x` actions advance the
+cursor immediately to the next visible email or collapsed conversation. Other
 messages remain available while the server operation is pending.
 
 Messages retain their local read state, unread count, and sorting classification
 until the server confirms. Successful updates are saved locally and the current
 view reloads using its existing ordering, preserving the highlighted message by
 ID where it remains visible. This includes Unread First ordering and Unread Only
-filtering; conversation grouping and ordering remain unchanged. A pending
-message's row number can shift as other completed messages move.
+filtering. A conversation's parent can change as its members change read state.
+Read reconciliation keeps collapsed selections on their conversation without
+opening it; expanded selections retain their exact email ID. Intentional `x`
+advancement retains its next target through that reconciliation. Passive refreshes
+continue to preserve message identity. A pending message's row number can shift
+as other completed messages move.
 
 The indicator takes the place of the row's unread or cursor marker until the
 server confirms, so the row does not shift; the highlight still marks the
-cursor row. A conversation shows
-pending while a visible member is pending. Failures clear pending and appear in
+cursor row. A collapsed parent shows pending while any member in the current
+result is pending, and refuses another conversation toggle until those operations
+finish. Expanded rows show only their own pending state. Failures clear pending and appear in
 the existing status/log mechanism without changing that operation's local read
 state. Mixed bulk actions apply successful groups and leave failed groups
 unchanged. There is no automatic retry or rollback. Other clients and normal
@@ -95,8 +101,8 @@ triggers one fresh-connection source cleanup attempt without repeating COPY;
 if cleanup fails, TideMail reports the completed copy and unconfirmed removal.
 
 Message deletion updates its cached message, attachments, search index, and
-deletion marker in one transaction. Needs You dismiss/restore applies to every
-message in a thread together; failures leave the database unchanged. A failed
+deletion marker in one transaction. Needs You dismiss/restore targets the
+selected email; failures leave the database unchanged. A failed
 Ctrl+Z restore keeps undo available for retry after the write finishes.
 
 Removing an account also removes its cached search entries atomically with the
@@ -115,4 +121,4 @@ subjects and address display names are decoded in the message list and reader.
 
 ---
 
-[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)
+[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)

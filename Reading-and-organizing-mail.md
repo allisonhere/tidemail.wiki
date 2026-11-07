@@ -28,6 +28,57 @@ It also works from the message list and the command palette ("View message
 source"). `Ctrl+U` opens the mailing list's
 unsubscribe option when the message provides one.
 
+## Expandable conversations
+
+Press `g` to toggle conversation grouping (also in Settings → Display).
+Conversations start collapsed with `▸`; `Enter` on their parent expands or
+collapses them with `▾`, keeping focus in the message list. The chevron uses the
+existing spacer immediately before the sender; the read/unread indicator and
+sender/subject columns stay fixed. Several conversations can stay open. Children
+have muted `├─` / `└─` connectors at the parent's sender and subject column starts,
+indenting only the child text. With the sender hidden, the chevron precedes the
+subject and only the subject has tree connectors. Selection highlights the entire
+row, including connectors and spacing. There are no message counts or duplicate
+rows: the parent is a real email.
+
+Moving through visible rows previews only that email. `Enter` on a child or
+single message opens the reader; `Right` / `l` or `Tab` opens it for any row,
+including a parent. Reader `Enter` still opens the selected or focused link;
+`Esc` clears text selection first, then returns to the list. Double-click has
+the same behavior as `Enter` on each row.
+
+Parents follow the active message ordering: with Unread First, unread messages
+precede read messages, newest first within each group. Starred First retains
+its priority; Needs You, Waiting on Them, and Snoozed retain their view ordering.
+Selection follows the email's database identity across sorting and refreshes.
+If a selected parent becomes a child, its conversation opens to keep it visible.
+Expansion lasts through refreshes in the same view; changing folders, searches,
+or disabling grouping resets it.
+
+Delete, archive, move, star, tags, and `Space` selection affect only the selected
+email, including a parent. Removing a parent promotes the next-ranked surviving
+email. Explicit multi-selection still acts on the selected emails.
+When collapsed, a conversation shows unread if any member is unread. Pressing
+`x` marks every member read if any is unread; if all are read, it marks every
+member unread. The conversation stays collapsed. When expanded, both parent and
+child rows show their individual read state, and `x` toggles only that email.
+Single-message rows keep their normal individual behavior.
+
+Marking an unread email read with `x` immediately advances to the next visible
+email in its conversation, or the following list row when no conversation member
+follows. Marking a collapsed conversation read advances to the next visible
+conversation. At the end of the list, selection stays in place. The next target
+is chosen before read-state sorting changes, and confirmation or reloads do not
+undo the move. Marking read mail unread does not advance. Without advancement,
+a collapsed read action follows its conversation's new parent while keeping it
+closed; expanded selection follows the exact email ID. With explicit selection,
+`x` toggles each selected email individually without advancing.
+
+Expansion currently shows messages already included in the folder or search
+results, not additional Sent or archived history. In Unread Only mode, read
+messages remain hidden even when a conversation is expanded. A conversation
+with only one visible unread email has no chevron.
+
 ## Thunderbird / IMAP mail tags
 
 TideMail recognizes message tags stored as IMAP keywords, including Thunderbird's
@@ -196,8 +247,8 @@ already stored: it never runs a plugin or goes online.
 
 The most pressing messages come first: urgent, then needing a reply, then
 important (a message with several of these ranks higher), newest first within
-each. With threaded conversations a whole thread appears if any of its
-messages qualifies, and its tags combine the thread's signals.
+each. With threaded conversations, qualifying messages are grouped and the
+parent's tags combine those messages' signals. Children show their own tags.
 
 If a message doesn't belong there, press `X` (or choose **Dismiss from Needs
 You** in the palette). The message and its tags are untouched; TideMail just
@@ -207,8 +258,40 @@ Needs You** in the palette does the same for a dismissed message opened from
 its normal folder. **Why is this in Needs You?** lists the reasons and the
 annotations behind them. All the usual actions (reply, archive, delete, move,
 star, mark read) work on messages here. The sidebar count updates immediately
-when you delete, archive, or move messages, including during the six-second
-undo window. Undoing the action or a failed action restores the count.
+when you archive or move messages, including during the six-second undo
+window. Delete works the same way: the message and its count leave the list at once and
+stay hidden through folder switches, searches and reloads while the undo window runs and
+while the server works, so it cannot flicker back. Only the status-bar pill shows the
+countdown. The cursor stays on its message, or moves to the next one if the focused message
+was removed; `Ctrl+Z` during the countdown restores the message in place. If the server
+refuses, the message returns with an error, and the cursor goes back to it if you
+haven't moved since, so pressing `d` again retries the same message. On Gmail, where
+one message appears under several folders, the delete also hides and then removes its
+copies in All Mail, Sent Mail and labels, so it doesn't reappear when you open another
+folder. If the server never answers, it is restored
+after 90 seconds with a "timed out" error; the next sync shows its real state.
+Pending read/unread and destructive actions block conflicting operations on the
+affected messages; other messages remain interactive. Mailbox/account mark-all-read
+is blocked if a target mailbox has a pending read or destructive operation; retry
+after it finishes. While mark-all-read runs, its target mailboxes are reserved.
+If a server-confirmed delete cannot be removed from the local cache, TideMail
+reports the cache error and keeps it hidden for this session. Later list reloads
+retry local cleanup without repeating the IMAP deletion.
+While a delete, archive, or move waits out its undo window, the status bar shows one pill,
+for example `delete pending · ctrl+z undo`. It is yellow (`#FCD05F` with `#AA7B18` text) and
+drains like a fuel gauge: the drained part swaps the two yellows, so the bright part shrinks
+as the six seconds run out. Plain themes use brackets and show the whole seconds left
+instead. Once the undo window has passed, the pill refills to bright yellow and reads
+`deleting`, `archiving` or `moving to …` with a spinner while the server confirms. When it
+does, the pill fades over 0.4 seconds into the green confirmation (`#70C68E` with `#1A5E33`
+text), or into a red error pill (`#DD6A6A` with `#8C1A22` text) if the action failed. Other
+errors in the status bar show as the same red pill, and every other status message
+(synced, marked read, starred and so on) shows as the same green pill. Plain themes wrap them in
+brackets instead.
+
+Each delete, archive or move also writes two lines to the Logs pane: one when it is sent to the
+server and one when it finishes, with how long the server work took and how long the app took to
+see the result. If a pill ever seems stuck, those two times show which side was slow.
 
 ## Waiting on Them
 
@@ -316,6 +399,12 @@ Choose **Settings → Display → Reading → Images** (`Auto` or `Off`) and pre
 `Ctrl+S` to save. The change takes effect immediately; remote images still require
 `i` to load. The setting also shows whether inline images are supported.
 
+TideMail picks the graphics mode from your terminal's environment. If that finds
+nothing (for example inside a terminal multiplexer such as Herdr), it asks the
+terminal at startup whether it supports Kitty graphics and uses them if it
+does, so no setup is needed. To force the choice, set
+`TIDEMAIL_IMAGE_PROTOCOL=kitty` or `none`.
+
 **foot and WezTerm: inline images are currently unsupported.** TideMail uses
 text placeholders there because the renderer requires Kitty Unicode placeholders
 and virtual placements. foot supports Sixel images, which this renderer does not
@@ -337,4 +426,4 @@ target. Mail text drops bare carriage returns while retaining CRLF line breaks.
 
 ---
 
-[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)
+[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)

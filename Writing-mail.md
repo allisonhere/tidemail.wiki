@@ -112,6 +112,12 @@ The standard editor is on by default. Use Shift with the arrow keys to select
 text, `Ctrl+C`/`Ctrl+X`/`Ctrl+V` for the system clipboard, `Ctrl+Z`/`Ctrl+Y` for
 undo and redo, and Ctrl with the arrow keys to move by word.
 
+The compose body soft-wraps at word boundaries, falling back to character
+wrapping for long words and URLs. It reflows when resized or maximized without
+adding line breaks to your message or saved draft. Hard line breaks and blank
+lines stay as entered. To wrap at the edge of the pane instead, turn off
+**Settings → Editor → Wrap at word boundaries** (`compose_word_wrap = false`).
+
 Press `Ctrl+F` in the compose body to open Find. Matches highlight as you type;
 `Enter` or `F3` goes forward, `Shift+F3` goes backward, and navigation wraps.
 Press `Ctrl+R` inside Find to show Replace and focus the replacement field
@@ -192,4 +198,4 @@ same templates; see the [CLI reference](CLI-reference).
 
 ---
 
-[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)
+[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)

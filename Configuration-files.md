@@ -16,6 +16,7 @@ default_account = "8f43c9e644384bd5a25a27ff0d9c2701"
 [display]
 send_delay_seconds = 5
 send_max_attempts = 3
+compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 
 [[account]]
@@ -102,4 +103,4 @@ open **Accounts** and re-enter that account's server details.
 
 ---
 
-[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)
+[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)

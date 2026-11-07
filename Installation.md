@@ -32,9 +32,11 @@ is no keychain support yet: passwords and tokens are stored in plain text in
 
 ## App launcher entry (optional)
 
-The Arch Linux package (`tidemail-bin`) installs a desktop entry and the
-TideMail icon for you. With the install script or a source build, you can add
-them yourself from a checkout of the repository:
+The Arch Linux package (`tidemail-bin`) and the install script on Linux both
+add a desktop entry and the TideMail icon, so TideMail appears in your app
+launcher (including Omarchy's). The script writes them to
+`~/.local/share/applications` and `~/.local/share/icons`. With a source build,
+you can add them yourself from a checkout of the repository:
 
 ```bash
 install -Dm644 images/tidemail-icon.png ~/.local/share/icons/tidemail.png
@@ -66,4 +68,4 @@ go build -o tidemail .
 
 ---
 
-[Source in TideMail at `156cf08`](https://github.com/allisonhere/tidemail/blob/156cf08fe9048332bc49f0d1ebac53d941b89cb8/docs/guide.md)
+[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)
