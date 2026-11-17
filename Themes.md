@@ -11,6 +11,10 @@ word must match the family, the variant, the theme's name, or `light` / `dark`
 success, warning, error and tag colors, and a sample below the list shows how
 selection, text, links, quotes and status colors look in the highlighted theme.
 
+![TideMail theme picker with theme families, palette swatches and a preview sample](https://raw.githubusercontent.com/wiki/allisonhere/tidemail/images/themes.png)
+
+*The theme picker groups variants by family and previews their colors across TideMail. The sample beneath the list shows text, links, quotes, status colors, and tags.*
+
 Every theme paints a solid background, the same color the picker shows, even when
 your terminal has background opacity set (kitty, Ghostty and others). To let that
 opacity show through instead, turn on **Settings → Display → Transparent

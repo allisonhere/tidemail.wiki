@@ -3,6 +3,10 @@
 Use the three panes to choose an account or folder, select a message, and read
 its contents. Press `Tab` or `Shift+Tab` to move between panes.
 
+![An HTML newsletter in TideMail with its LINKS list visible](https://raw.githubusercontent.com/wiki/allisonhere/tidemail/images/reading-links.png)
+
+*The reader displays the message alongside a LINKS list showing each link’s destination domain. This example uses fictional newsletter content.*
+
 In the message list, press `Space` to select several messages. You can then
 archive them with `a`, delete them with `d`, move them with `m`, or mark them as
 read. Press `A` to select every message in the current view.

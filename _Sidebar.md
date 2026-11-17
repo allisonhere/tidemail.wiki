@@ -1,6 +1,7 @@
 **Use TideMail**
 
 - [Home](Home)
+- [Screenshots](Screenshots)
 - [Installation](Installation)
 - [First run](First-run)
 - [Read and organize mail](Reading-and-organizing-mail)

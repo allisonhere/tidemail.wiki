@@ -12,6 +12,10 @@ Autosaves run one at a time and include edits made during an earlier save.
 Closing, discarding, or sending waits for a pending save; if saving fails, the
 composer keeps your text and shows the error so you can retry.
 
+![TideMail composer with From, To, Cc, Bcc, Subject and message body fields](https://raw.githubusercontent.com/wiki/allisonhere/tidemail/images/compose.png)
+
+*The composer keeps the sending account, recipients, subject, and body together, with keyboard actions along the bottom. The account shown is fictional.*
+
 In the header rows (From, To, Cc, Bcc, Subject), `Down` and `Up` move to the next or
 previous row, like `Tab` and `Shift+Tab`, except that `Up` stops at the top row. While
 the recipient suggestions are open, `Up` and `Down` choose a suggestion instead. In the

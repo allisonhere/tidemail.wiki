@@ -2,6 +2,10 @@
 
 Press `S` to open Settings.
 
+![TideMail Settings open to Display options](https://raw.githubusercontent.com/wiki/allisonhere/tidemail/images/settings.png)
+
+*Display settings include the theme, layout density, pane corners, icons, and sidebar visibility. Move between sections on the left and edit their options on the right.*
+
 Under **Display**, **Pane header bars** controls the title-and-shortcut row above
 each pane. When disabled, those rows disappear to make more room for content;
 the focused pane's title and shortcuts appear in the bottom status line instead.
