@@ -6,6 +6,11 @@ When TideMail starts, it loads any blank password, API key, or refresh token
 from the keychain. Saving Settings moves loaded secrets into the keychain and
 clears them from the config file.
 
+Headless commands, including `tidemail send` and `tidemail outbox process`,
+also save rotated OAuth refresh tokens to the keychain. If a replacement token
+cannot be saved, authentication reports an error. Keep credential storage
+available when running these commands unattended.
+
 If `secret-tool` is unavailable on Linux, TideMail writes these secrets to
 `~/.config/tidemail/config.toml`. Keep that file private. Windows has no
 keychain support yet, so it always stores these secrets in
