@@ -4,6 +4,13 @@ A map of the packages and the main flows between them. For user-facing
 behaviour see [`guide.md`](https://github.com/allisonhere/tidemail/wiki/Home); for contribution rules see
 [`../CONTRIBUTING.md`](https://github.com/allisonhere/tidemail/blob/main/CONTRIBUTING.md) and [`../AGENTS.md`](https://github.com/allisonhere/tidemail/blob/main/AGENTS.md).
 
+## Message UID safety
+
+Message UIDs passed to `mailcore` must be greater than zero. Fetch, read/star,
+move, and delete operations reject zero before sending an IMAP command. Batches
+containing zero are rejected in full, so valid messages in the batch stay
+unchanged. UID zero never means “newest message” in these operations.
+
 ## Packages
 
 | Package | Responsibility |
