@@ -122,4 +122,4 @@ tidemail plugin test --verbose ./my-plugin   # also the raw response JSON
 
 ---
 
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/plugins/presentation.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/plugins/presentation.md)

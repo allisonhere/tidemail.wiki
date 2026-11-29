@@ -358,4 +358,4 @@ existing SQLite file URIs and in-memory databases remain supported.
 OAuth transport gates run before IMAP/SMTP plaintext dialing and token refresh.
 SMTP XOAUTH2 also rejects `ServerInfo.TLS == false` before constructing the bearer
 response. Implicit TLS on port 465 remains independent of the STARTTLS setting.
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/architecture.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/architecture.md)

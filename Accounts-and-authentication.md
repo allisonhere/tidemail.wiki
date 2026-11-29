@@ -11,10 +11,12 @@ also save rotated OAuth refresh tokens to the keychain. If a replacement token
 cannot be saved, authentication reports an error. Keep credential storage
 available when running these commands unattended.
 
-If `secret-tool` is unavailable on Linux, TideMail writes these secrets to
-`~/.config/tidemail/config.toml`. Keep that file private. Windows has no
-keychain support yet, so it always stores these secrets in
-`%USERPROFILE%\.config\tidemail\config.toml`.
+If `secret-tool` is unavailable on Linux, or `security` can't reach an
+unlocked keychain on macOS, TideMail writes these secrets to
+`~/.config/tidemail/config.toml`. Keep that file private. On macOS, a password
+or API key longer than about 3,000 bytes can't be handed to `security` and
+stays in that file too. Windows has no keychain support yet, so it always stores these
+secrets in `%USERPROFILE%\.config\tidemail\config.toml`.
 
 ## Find server settings
 
@@ -54,6 +56,26 @@ on 2-Step Verification, generate one at
 [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords),
 then paste it into the password field in the account manager (`M`) and save with
 `Ctrl+S`.
+
+## Separate SMTP user
+
+`smtp_user`, set from the **SMTP User** row under Advanced in the account
+form, overrides `user` for SMTP authentication only — IMAP always logs in as
+`user`. Leave it blank and TideMail reuses `user` for both. This is for the
+rare account where the two differ, such as a Microsoft 365 shared mailbox
+accessed by delegation: IMAP accepts the shared address, but SMTP must
+authenticate as the delegate's own account (`user = "shared@example.com"`,
+`smtp_user = "me@example.com"`), the same split Thunderbird and Outlook expose
+as a separate outgoing-server login.
+
+## Additional From addresses
+
+In **Accounts → Edit → Sending identity**, enter additional From addresses in
+**Email Alias**, separated by commas. Incoming mail for these
+addresses still arrives in the account's normal Inbox.
+Your mail provider must permit sending from each additional address.
+
+See [Writing mail](Writing-mail) for choosing an address in compose.
 
 ## Gmail OAuth sign-in
 
@@ -120,4 +142,4 @@ Kerberos (GSSAPI).
 
 ---
 
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)

@@ -63,12 +63,13 @@ nonempty body or an attachment. Incomplete messages cannot authorize delivery.
 | `--file`, `--body-file` | Read the body from a file |
 | `--markdown PATH` | Read Markdown through TideMail's existing renderer |
 | `--attach PATH` | Add a file, repeatable |
+| `--in-reply-to cache:ID` | Thread the message as a reply to a cached message, using the ID from `messages list`. Sets In-Reply-To and References; recipients and subject are still yours to give |
 | `--signature` | Append the configured account signature, enabled by default |
 | `--no-signature` | Omit the configured signature |
 | `--dry-run` | Validate and build MIME without saving, queueing, or delivering |
 | `--preview` | Open the editable compose wizard for review and explicit authorization |
 | `--json` | Return the versioned JSON envelope |
-| `--agent` | Enforce configured agent capabilities |
+| `--agent` | Enforce configured agent capabilities (also forced by `TIDEMAIL_AGENT=1`) |
 | `--interactive` | Open the guided composer through the controlling terminal |
 | `--no-interactive` | Disable automatic prompts |
 
@@ -121,6 +122,11 @@ tidemail draft create --account ACCOUNT_ID --to user@example.com \
 	--subject "Follow-up" --body-file response.md --attach notes.pdf --json
 ```
 
+`--in-reply-to cache:ID` makes a draft or send a reply in the recipient's thread
+and in TideMail's conversation grouping, which uses the In-Reply-To and
+References headers and ignores the subject. Without it a message is new, even
+when its subject starts with `Re:`. With `--agent` it needs `messages.metadata`.
+
 The result contains `state: drafted` and the draft ID. Open the client to edit or
 send the draft. A dedicated CLI draft-edit command is not available.
 
@@ -141,10 +147,73 @@ tidemail messages search "invoice" --limit 25 --json
 tidemail messages read cache:123 --json
 ```
 
+Scope message list or search with `--account ID` (the stable ID from
+`accounts list`) and repeatable `--mailbox NAME` (raw or display name,
+case-insensitive). Filters apply before pagination and totals. Mailbox names
+are matched exactly; use `--account` to distinguish identical names in different
+accounts. An unscoped list remains the unified inbox; supplying an account or
+mailbox lists all cached messages in that scope. An empty search query (`""`)
+matches everything in scope. Scoped searches default to newest first; unscoped text searches default to relevance.
+
+Message list and search also accept `--starred`, `--since YYYY-MM-DD`
+(inclusive local midnight), `--before YYYY-MM-DD` (exclusive local midnight),
+and `--sort date|relevance`. Date order is newest first with a stable cache-ID
+tie breaker. Relevance falls back to date order when there is no text match.
+
+Trash, Junk, Spam and Deleted folders are excluded by default. Special-use
+flags take priority over common folder names. Use `--include-trash` to include
+them, or select the folder explicitly with `--mailbox`.
+JSON message metadata includes both raw `mailbox` and `mailbox_display`;
+plain-text message rows show date and display mailbox.
+
+Discover cached folders with `tidemail mailboxes list [--account ID] --json`.
+Each result includes account identity, raw `name`, `mailbox_display`, stored
+special-use flags, `cached` message count and cached `unread` count. These
+counts describe the local cache. `server_count` is the number of messages the
+server held at the moment a TUI sync listed the folder, and `server_count_at`
+is that moment (RFC 3339, UTC). Both are null until a sync records them.
+
+A sync records them only if it finishes and removes from the cache every
+message the server no longer lists; a sync that fails, or cannot list the
+folder, leaves the previous values. When the server renumbers the folder (a
+new UIDVALIDITY), the old values are dropped with the cache and recorded again
+once the cache has been emptied. A folder's first sync caches only its newest
+messages, and mail that arrives, or that rules move away, after the listing
+also makes `cached` differ from `server_count`. The CLI does not sync, so the
+count can be out of date, and equal `cached` and `server_count` values do not
+prove the cache holds the same messages.
+Plain-text output adds `server:N as_of:TIME` when a count is known. Pagination
+and `--agent` are supported; agent access requires `messages.metadata`.
+
+```bash
+tidemail messages list --mailbox "Course" --account work --limit 1000 --json
+tidemail messages search "" --mailbox "Course" --json
+tidemail mailboxes list --account work --json
+```
+
 List and search results contain metadata, including subject, sender, recipients,
 account, mailbox, read state, and attachment presence. They do not contain full
 message bodies. `messages read` explicitly returns the cached plain-text and HTML
-bodies. A body that has not been cached can be empty.
+bodies. A body that has not been cached can be empty. Read results also include
+`text` and `text_source` (`plain`, `html`, or `none`). Nonblank plain text is
+preferred verbatim; otherwise `text` is extracted from HTML. Extraction uses
+link labels only, decodes entities, separates paragraphs/lists/table rows,
+and skips scripts, styles and document metadata without fetching resources.
+The original `body_text` and `body_html` fields remain unchanged.
+
+`messages search` matches the last word, or the value of a last `from:`, `to:`,
+`cc:` or `subject:` operator, as a prefix, so `invo` finds `invoice`. Put
+double quotes inside the query for adjacent words in order; a phrase is not a
+prefix unless it ends in `*`. End any word or field value with `*` to match its
+beginning. These quotes and `*` are CLI search syntax; the interactive search
+does not use them. `--exact` turns off the implicit prefix, so every word and
+field value must match whole; `#tags` still match by prefix. Pass the query as
+one shell argument, for example
+`tidemail messages search '"annual report" financ*'`.
+
+Search uses the same plain-first HTML fallback. A one-time local index rebuild
+makes existing HTML-only cached bodies searchable, in both CLI and TUI searches.
+HTML alternatives are not indexed when a nonblank plain body exists.
 
 Use message IDs returned by list or search, such as `cache:123`. A cache ID
 identifies one local database row across accounts and mailboxes. It is not an
@@ -152,13 +221,70 @@ IMAP UID, a portable ID for another computer, or an ID to reuse after rebuilding
 the cache. The result also includes account, mailbox, UID, and Message-ID metadata.
 
 List commands accept `--limit` from 1 to 1000 and a nonnegative `--offset`.
+Search also accepts these pagination flags. Read and outbox status commands
+reject pagination flags; only message list and search accept `--unread`. Options
+may appear before or after an ID or query. Use `--` before a query beginning
+with a hyphen; all following arguments are literal.
+
 The default limit is 50. Pages report `items`, `limit`, `offset`, `total`, and
 `next_offset`. A null `next_offset` marks the last page.
 
 There is no headless inbox synchronization command in this version. Refresh mail
-in the interactive client before querying data that must be current. Incoming
-attachment download and independent attachment-read permissions are not exposed
-through the CLI.
+in the interactive client before querying data that must be current. Attachment
+export can contact IMAP for missing contents, as described below.
+
+## Export attachments
+
+```bash
+tidemail messages attachments cache:123 --out ./attachments --agent --json
+```
+
+Exports all attachments from the chosen cached message, including inline parts.
+`--out DIR` is required; missing directories are created with private permissions.
+Cached contents are used when present; unavailable contents are fetched
+from IMAP without marking the message read. This is not an inbox sync and does not
+cache newly fetched bytes. IMAP fallback requires the original account and known,
+matching mailbox UIDVALIDITY; sync in the TUI first if identity is unknown or stale.
+An attachment-free message succeeds with an empty `items` array.
+
+Agent mode requires the separate `attachments.read` capability, denied by default.
+Neither `messages.metadata` nor `messages.read` grants attachment contents;
+`attachments.read` does not grant body reads. Only export user-authorized messages.
+Options can appear before or after the message ID. JSON uses the standard versioned
+envelope with `data.id` and `data.items` containing `name`, absolute `path`, actual
+byte `size`, `type`, and `inline`. Plain output lists saved paths.
+
+Attachment names are cleaned with the same rules as `Ctrl+D` in the TUI: only
+the last part of a path is kept, letters are lowercased, spaces become `-`,
+punctuation other than `.`, `_` and `-` is dropped, leading dots are removed (no
+hidden files), Unicode letters are kept, and names longer than 100 bytes are
+shortened, keeping an extension of up to 10 bytes. Existing files and symlinks
+are preserved; collisions receive numeric suffixes before the extension
+(`report-1.pdf`), which can make a name slightly longer. Files are created with mode 0600. A fetch failure writes no files; an output error can leave
+earlier files saved. Repeating an export creates additional files.
+
+## Threads and read metadata
+
+`messages read cache:ID` also returns `reply_to`, `in_reply_to`, `references`,
+and an `attachments` array with `id`, `name`, `size`, `type`, `inline`, and
+`cached`. Availability checks do not return attachment contents. Add `--headers` to include
+`raw_headers`: the cached header block, capped at 64 KiB by the incoming parser
+and stripped of unsafe control characters. Older cached messages may have no
+raw headers; these are not reconstructed or fetched from the server.
+
+`messages thread cache:ID --json` returns metadata for the cached conversation,
+oldest first, across all accounts and folders (including Trash/Junk). It uses
+the TUI's Message-ID/In-Reply-To/References engine and deduplicates by normalized
+Message-ID after grouping, so copies can contribute references. Messages without
+IDs remain separate. Thread reads include reply references but no bodies or
+attachments; under `--agent` they require `messages.metadata`. Explicit reads
+(including `--headers`) still require `messages.read`.
+
+Use `--dedupe` on message list/search to collapse matching copies before
+pagination and totals. The smallest cache ID represents each normalized
+Message-ID among matching rows; blank IDs remain separate. Filters apply first,
+so a copy outside the selected scope cannot suppress one inside it. Results
+retain their requested sort order.
 
 ## Queue processing
 
@@ -234,6 +360,34 @@ separate from the experimental classification-plugin protocol. They are a CLI
 policy, not an operating-system sandbox for an agent that has unrestricted shell
 or file access.
 
+Set `TIDEMAIL_AGENT=1` in an agent session to force the same checks for every
+mail command, even when `--agent` is omitted or `--agent=false` is passed. Only the
+exact value `1` enables this; unset or other values leave `--agent` behavior
+unchanged. It covers cached reads, drafts, sending, interactive compose actions,
+and outbox actions, and it stops commands from opening automatic prompts. It
+grants no capability and does not authorize a send: capabilities and approval
+work as described below.
+
+```bash
+export TIDEMAIL_AGENT=1
+tidemail messages list --json   # checked as if --agent were given
+```
+
+## How agent checks apply
+
+```mermaid
+flowchart TD
+    A["tidemail command"] --> B{"--agent or<br/>TIDEMAIL_AGENT=1?"}
+    B -->|no| R["Runs under normal CLI rules"]
+    B -->|yes| C{"Capability granted?"}
+    C -->|no| X["Refused"]
+    C -->|yes| D{"Sends mail?"}
+    D -->|no| R
+    D -->|yes| E{"Approved with --yes<br/>or preview?"}
+    E -->|yes| R
+    E -->|no| X
+```
+
 When `agent_permissions` is absent, the default capabilities are
 `accounts.read`, `messages.metadata`, `messages.search`, `drafts.create`, and
 `outbox.read`. An explicit empty array denies all agent capabilities.
@@ -249,6 +403,7 @@ agent_permissions = [
 ]
 ```
 
+`attachments.read` grants attachment export through `messages attachments`.
 `messages.read` grants full cached body retrieval. `mail.send` grants the ability
 to send in agent mode, but the command still needs invocation approval through
 `--yes` or approved interactive preview. Agent queue processing and retry require
@@ -426,4 +581,4 @@ environment variables on this page. The installer puts it in
 
 ---
 
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/cli.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/cli.md)

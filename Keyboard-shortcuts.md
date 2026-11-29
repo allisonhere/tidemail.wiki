@@ -3,7 +3,8 @@
 | Key | Action |
 |-----|--------|
 | `:` or `Ctrl+P` | Open the command palette. In a Vim compose body, `:` belongs to the editor, so use `Ctrl+P` for the palette. |
-| `m` | Move selected message(s) to folder/label |
+| `m` | Move selected message(s) to folder/label (press `/` in the picker to fuzzy-filter every folder) |
+| `G` | Go to folder: fuzzy-filter all folders and jump to one |
 | `c` | Compose (autosaves to Drafts as you type) |
 | `C` | Contacts manager |
 | `c` in Contacts | Compose to selected contact(s) |
@@ -36,7 +37,8 @@
 | `Space` | Multi-select messages; auto-advances and keeps the cursor visible (then `d`/`a`/`m`/`x` for bulk actions) |
 | `A` | Select all messages in current view |
 | `R` | Mark selected mailbox/account read |
-| `/` | Search messages |
+| `/` | Search cached messages |
+| `Ctrl+G` in message search | Search the mail servers for the current query |
 | `Shift+Left` / `Shift+Right` | Resize the accounts pane |
 | `Shift+Up` / `Shift+Down` | Resize the messages/content split |
 | `u` | Toggle unread-only view |
@@ -47,7 +49,7 @@
 | `O` | Open the Outbox |
 | `o` or `Enter` | Open an explicitly selected LINKS entry or a visible link deliberately focused with the keyboard |
 | `Ctrl+U` | Unsubscribe from the mailing list for the open message |
-| `Ctrl+U` in compose | Cycle the sending account; focus From and press `Enter` to open the account picker |
+| `Ctrl+U` in compose | Cycle the sending account or address; focus From and press `Enter` to open the sender picker |
 | `Ctrl+N` / `Alt+N` | Select the next LINKS entry and scroll it into view |
 | `Alt+P` | Select the previous LINKS entry and scroll it into view |
 | `Alt+P` on the account form's Password row | Enter the password in a native dialog (`zenity` or `kdialog`) |
@@ -62,6 +64,11 @@
 | `T` | Theme picker |
 | `Alt+F` in compose | Attach a file (opens the file picker) |
 | `Ctrl+R` in compose | Remove the last attachment |
+| `PgDn` / `PgUp` or `Shift+J` / `Shift+K` | Page down / up in the message list and reading pane |
+| `I` in the content pane | Always load remote images from this sender; press again to stop |
+| `Ctrl+C` / `y` in the content pane | Copy a mouse selection |
+| `↑` / `↓`, `Tab`, `Ctrl+D` while typing a search | Browse, complete from, or forget search history |
+| `Ctrl+T` in To, Cc or Bcc | Look up the recipient with a contacts plugin |
 | `Ctrl+D` | Save attachments to folder |
 | `Ctrl+G` | AI grammar & spell check (compose). The preview fits the screen and scrolls with `↑`/`↓`, `PgUp`/`PgDn`, and `Home`/`End`; `y` accepts, `n` or `Esc` cancels |
 | `F7` | Offline spell check (compose); needs Settings → Editor → Spell check |
@@ -114,8 +121,8 @@ claim them). Each press shows `PGP encrypt: on` (or `sign`, or `off`) on the
 footer's state line; turning encryption on adds a reminder that the subject is
 not encrypted. The `⌥S Sign` and `⌥E Encrypt` toggles at the right of that line
 show `●` when on and `○` when off, and stay visible beside long messages. If you see no message, the
-key never reached TideMail; use the palette instead. They are per message and
-start off. When you press send, the plugin signs or encrypts first (your
+key never reached TideMail; use the palette instead. They start off for new
+messages and are restored when you reopen a saved draft. When you press send, the plugin signs or encrypts first (your
 passphrase prompt may appear then), and only then is the message queued, so
 the Outbox, retries and the copy in your Sent folder all hold the protected
 form. **If anything goes wrong, nothing is sent**: a recipient you have no key
@@ -147,4 +154,4 @@ Things to know:
 
 ---
 
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)

@@ -4,7 +4,8 @@ Press `c` to compose a message, or `r` to reply and `Ctrl+R` to reply all (from 
 message list or content pane). Reply all puts the sender (or Reply-To) in To and the
 other recipients in Cc, leaving out your own addresses. Recipient lines too long for
 the field scroll sideways as you type or move the cursor. TideMail
-saves your work to the sending account's Drafts folder as you type. Open Drafts
+saves your work to the sending account's Drafts folder as you type, including Bcc,
+the selected From alias, and the PGP settings. Open Drafts
 and press `Enter` to continue writing, or `d` to delete a draft. The preview pane
 shows the first 64 KB of a very large draft and notes how much is hidden.
 Drafts do not support archive, move, read/star toggles, or message selection.
@@ -21,11 +22,22 @@ previous row, like `Tab` and `Shift+Tab`, except that `Up` stops at the top row.
 the recipient suggestions are open, `Up` and `Down` choose a suggestion instead. In the
 body they move the text cursor.
 
-With one account, compose starts in **To** so you can type immediately.
-With multiple accounts, it starts in **From**, which works as an account picker.
+With one sending address, compose starts in **To** so you can type immediately.
+With multiple accounts or sending addresses, it starts in **From**, which works as a sender picker.
 Focus it with `Shift+Tab` or `Up` from the To row, then press `Enter` or `Space` and
-choose the account. `Ctrl+U` cycles through the same list. TideMail uses that
-account's SMTP settings, From address, and signature.
+choose the account or one of its other From addresses. `Ctrl+U` cycles through
+the same list. An additional address uses its parent account's SMTP settings,
+Drafts folder, and signature. The selected address stays with a draft and queued
+send, including retries. If the address is removed before a retry, TideMail
+stops the send and reports that the address must be restored or the message
+edited. Reopening a draft whose address was removed shows a warning and selects
+the account default. Replies preselect a configured
+address when it appears in the original message's To or Cc header.
+
+In **Accounts → Edit → Sending identity**, enter additional From addresses in
+**Email Alias**, separated by commas. Incoming mail for these
+addresses still arrives in the account's normal Inbox.
+Your mail provider must permit sending from each additional address.
 
 A new message starts from your default account — the one marked `★ [default]`
 in **Accounts**. Set it by highlighting an account there and pressing `Space`.
@@ -74,16 +86,34 @@ the server may have taken the message before the connection went, so it is not
 a failure and TideMail will not retry it on its own. Check Sent mail before
 you retry one by hand.
 
-Every attempt takes the sending address from the account as it stands at that
-moment, not from a copy saved when the message was queued. So if a send failed
-because the account's **From address** was wrong, correcting it and pressing
-`r` is enough — the queued message does not have to be rewritten or composed
-again.
+Every attempt takes the default sending address from the account as it stands
+at that moment. A queued message explicitly sent from an additional address
+keeps it while that address remains configured. If a send failed because the
+account's default **From** was wrong, correcting it and pressing `r`
+is enough — the queued message does not have to be rewritten.
 
 Failed deliveries retry after one minute. The maximum attempt setting includes
 the first try; it defaults to `3`, and `1` disables automatic retries. An
 interrupted delivery is marked uncertain because the server may have accepted
-it. Check Sent mail before manually retrying an uncertain message.
+it. Check Sent mail before manually retrying an uncertain message, with `r`;
+editing one with `e`/`enter` asks the same way, since it gives up the record
+that an unconfirmed delivery existed. A send that
+is still running, such as a large upload, is left alone by a second TideMail or
+`tidemail outbox process` for 15 minutes before it is treated as interrupted.
+
+### What happens when you press send
+
+```mermaid
+flowchart TD
+    A["Send"] --> B{"Undo window<br/>5 s by default"}
+    B -->|Ctrl+Z| C["Back to the draft"]
+    B --> D["Deliver"]
+    D -->|accepted| E["Copy saved to Sent<br/>(Gmail files it itself)"]
+    D -->|failed| F["Retry after 1 minute<br/>3 attempts by default"]
+    F --> D
+    F -->|attempts used up| G["Failed send in Outbox<br/>r retry, e edit"]
+    D -->|interrupted| H["Uncertain: check Sent<br/>before retrying"]
+```
 
 When replying, the quoted original is editable text inside the message body;
 there is no separate expand/collapse control in compose.
@@ -91,6 +121,14 @@ there is no separate expand/collapse control in compose.
 The compose window expands with the terminal up to 110 columns and 48 rows,
 with the extra space available to the message editor. The header fields carry
 their own labels, so there are no group titles above them.
+With **Mouse support** on, click a footer hint such as `Alt+M Maximize` to press
+its key.
+
+The compose body is Markdown. It is sent as HTML, with the text you typed as the
+plain-text part. The GitHub-flavored extensions work: pipe tables, `~~strikethrough~~`,
+bare web addresses that become links, and `- [ ]` task lists (shown as checkboxes,
+which some mail programs hide).
+HTML tags you type or quote are not interpreted: they arrive as the text you see.
 
 The footer is always three rows, so the message body never changes height as
 focus moves, Find opens, or a status message appears. The first row shows state:
@@ -202,4 +240,4 @@ same templates; see the [CLI reference](CLI-reference).
 
 ---
 
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)

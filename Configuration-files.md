@@ -101,6 +101,43 @@ permission problem to fix. If an account's cached folders no longer have a
 matching config block, affected actions stop with a status-line explanation;
 open **Accounts** and re-enter that account's server details.
 
+## Optional account and display keys
+
+```toml
+download_dir = "~/Downloads"   # top level, not inside a table
+
+[display]
+trusted_image_senders = ["news@example.com", "@shop.example"]
+
+[contacts]
+provider = "<plugin id>"       # a plugin with the contacts_read permission
+
+# inside an [[account]] table
+aliases = "Work <mira@work.example>, mira@another.example"  # additional From addresses
+smtp_user = "me@example.com"   # SMTP login, when it differs from user
+signature_html_file = "~/signature.html"
+```
+
+## HTML signature
+
+Under the signature box in the account form, **HTML Signature** takes the path to
+an `.html` file (for example `~/signature.html`; config key
+`signature_html_file`). Type or paste the path, or press `Alt+F` on that row to
+browse: `Enter` opens a folder or chooses a file, `←` goes up, `Esc` goes back.
+The file's contents replace the text signature in the HTML part of the message;
+the text signature remains the plain-text part, so keep both. A fragment is sent
+as written; for a whole HTML document only the contents of `<body>` are used.
+The file must end in `.html` or `.htm`, be under 64 KB, and contain HTML. Because
+its contents go out in every message, TideMail refuses other files (a key or a
+config file chosen by mistake, for instance) and any HTML with `<script>`,
+`<iframe>`, `<object>`, `<embed>` or `<form>`, `on…` event attributes, or
+`javascript:` links. The browser shows the reason and stays open; saving the
+account checks again. The file is read and checked again when you send, so edits
+apply immediately. If it has been moved, deleted, or no longer passes, the send
+is refused with a message rather than going out unsigned. Images must use absolute `https://` URLs;
+local paths and many embedded images do not display for recipients. PGP-encrypted
+messages are unaffected.
+
 ---
 
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)

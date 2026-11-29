@@ -15,8 +15,41 @@ account read on the server, including messages not yet cached. Local state and
 unread badges update after confirmation. Failed mailboxes retain their local state.
 
 Press `/` to search, `u` to show unread mail, and `t` to place starred messages
-first. Search covers subject, sender, recipients, and message body across every
-account and folder, and matches as you type.
+first. As you type, TideMail searches the subjects, senders, recipients, and
+bodies of cached mail across all accounts and folders. Saving Settings refreshes
+the results for an open search.
+
+To find older mail that has yet to download, search the mail servers: press `/`,
+type your query, then press `Ctrl+G`. With mouse support on, you can click
+**search servers** in the status bar instead. You can also run **Search mail
+servers for the current query** from the command palette after pressing Enter.
+`Ctrl+G` searches servers only while message search is open (in Compose it runs
+the grammar check).
+
+TideMail sends the query as text to each configured account's known mail folders,
+skipping Drafts. Server matching depends on the provider and treats local
+operators like `#tags` and `from:` as text, so plain words work best. It
+downloads up to 25 of the newest matches per folder without marking them read.
+
+The status bar shows **Searching servers…** and then **Server search**, noting how
+many folders were unavailable or limited to 25. The list then shows the server's
+matches. If they were all downloaded already, it can look much like the cached
+results. Each folder has 20 seconds to answer and the whole search has two
+minutes. If no folder can be searched, the cached results come back with an error.
+Editing the query resumes cached search. Esc exits and cancels an in-progress
+search.
+
+### How the two searches differ
+
+```mermaid
+flowchart LR
+    A["Press / and type"] --> B["Cached search<br/>all accounts and folders<br/>matches as you type"]
+    B -->|Ctrl+G| C["Server search<br/>known folders, not Drafts"]
+    C --> D["Download up to 25 newest<br/>matches per folder, unread state kept"]
+    D --> E["Server matches shown"]
+    C -->|no folder searchable| F["Cached results<br/>with an error"]
+    E -->|edit the query| B
+```
 
 Type `#` and a tag name to search by the tags shown on message rows:
 `#github`, `#billing`, or any other category, and `#reply`, `#urgent`, or
@@ -25,12 +58,42 @@ tags must all match, and they combine with words: `invoice #billing` finds
 billing mail mentioning an invoice. Mail tags also match their IMAP keyword or
 local name: `#$label4` or `#"To Do"`. Quote names containing spaces or punctuation.
 Your corrections count, so a recategorized message is found under its new tag.
+
+Limit a word to one header with an operator: `from:`, `to:`, `cc:`, or
+`subject:`. `to:work@example.com` finds mail addressed to that address in either
+To or Cc, which separates a shared inbox such as iCloud+ custom domains; `cc:`
+matches Cc alone. Put a value with spaces in quotes, as in `from:"Jo Smith"`.
+A complete address matches exactly, while a name matches as you type
+(`from:pat` finds `pat@...` and `Patricia`). Operators combine with each other,
+with words, and with `#tags`: `to:work@example.com invoice #billing`. They match
+the headers stored with cached mail, so an address that appears only in Bcc is
+not found.
+
+**Search history.** Pressing `Enter` to keep a search remembers it (the last 30,
+newest first, stored locally in TideMail's database, never sent anywhere). With
+an empty search box the message list shows your recent searches: `↓` / `↑` move
+through them (or click one to highlight it) and `Enter` runs the highlighted one; `↑` from the first entry goes
+back to typing. After you have typed something, `↑` or `↓` opens the list
+filtered to entries that start with your text, and `Tab` completes the box from
+the newest matching entry (or the highlighted one) so you can edit it before
+pressing `Enter`. `Ctrl+D` forgets the highlighted entry. Typing closes the list
+and shows live results again. Run **Clear search history** from the command
+palette to forget everything. Escaping out of a search does not remember it.
+
 In the content pane, `Ctrl+E` shows the full headers and authentication results. `Ctrl+O` shows the message's
 complete source exactly as the server stores it, fetched fresh and without
 marking the message read; press `c` there to copy all of it to the clipboard.
 It also works from the message list and the command palette ("View message
 source"). `Ctrl+U` opens the mailing list's
 unsubscribe option when the message provides one.
+
+After your computer wakes from suspend, TideMail notices the gap, reconnects the
+push connections, and syncs every automatic account right away, so you do not
+have to press `s`.
+
+## Paging
+
+Press `PgDn` / `PgUp` or `Shift+J` / `Shift+K` to page through the message list and the reading pane. In the message list the cursor moves a screenful; at the last row it loads older mail like `Down`. In the reading pane the page keeps one line of overlap.
 
 ## Expandable conversations
 
@@ -140,11 +203,11 @@ keep their highlight and chevron in both modes.
 with the keyboard. New messages start with no link selected. Clicking a LINKS
 entry selects it without opening it; ordinary body clicks and scrolling never
 open links. `Ctrl+B` views the whole message in your browser. These actions use
-**Browser command** from Settings → Display when one is set.
+**Browser command** from Settings → General when one is set.
 
 View in Browser (`Ctrl+B`) works from the message list or reading pane. It fetches
 the original message without marking it read and opens its HTML as a private local
-`.html` file in your browser: the **Browser command** from Settings → Display when
+`.html` file in your browser: the **Browser command** from Settings → General when
 one is set, otherwise the system default (`xdg-open` on Linux). Messages without
 HTML show a status message. Links are preserved. Remote content is blocked so
 opening a message does not load tracking pixels: remote images, scripts, frames,
@@ -183,6 +246,38 @@ text selections still copy the displayed text. Because the label is chosen by th
 sender, each entry also shows its real destination host in parentheses, and a label
 that names a different site than the link goes to (for example "paypal.com" over a
 link to another domain) is marked with `!`.
+
+Button-style links in HTML bodies, such as `[Confirm your email]`, are terminal
+hyperlinks (OSC 8), like URLs in plain-text bodies, so a terminal that supports
+them can open the destination with its own Ctrl+click. A button points at the same
+destination as its LINKS entry; a label that wraps onto a second line is linked on both. Text that merely looks like a button, such as `[Open]` typed in a sentence, is never linked. TideMail itself still never opens a link from a body click, and
+the plain UI and `filter_links` emit no body hyperlinks.
+
+Mouse-driven text selection and copying in the reading pane is available with
+Focus Line either enabled or disabled. With Mouse support on, left-drag over text
+and press **Ctrl+C** (or `y`) to copy it, preserving displayed line breaks. Release keeps
+the highlight; another click clears it. Drag above or below the reader to
+autoscroll and extend the selection. Keyboard navigation clears the mouse
+selection. Clicking or dragging hyperlinks never opens them.
+
+## Attachments
+
+Attachment filenames encoded as MIME words are decoded for display, including
+names in older cached mail. Saving attachments with `Ctrl+D` keeps Chinese and
+other Unicode letters, digits, and combining marks. Only the last part of a name
+that contains a path is used, and leading dots are removed so an attachment
+cannot create a hidden file. Long filenames are shortened at a valid UTF-8
+boundary, retaining short extensions.
+
+`Ctrl+D` opens a folder browser for the open message's attachments, starting in your
+downloads folder: the one set in **Settings → General → Downloads folder**,
+otherwise `XDG_DOWNLOAD_DIR` (the environment variable, or the line in
+`~/.config/user-dirs.dirs` that desktops keep it in), otherwise `~/Downloads`. Browse to
+any folder and choose **✓ select this folder**. In the setting, a leading `~` and
+`$VARIABLES` are expanded and a relative path is taken from your home directory; leave it
+blank to follow the system folder. If the browser can't open the folder, for example
+because it doesn't exist yet, attachments save to `tidemail-attachments/` inside it,
+creating it. Saved logs and plugin reports use the same downloads folder.
 
 ## Managing folders
 
@@ -235,6 +330,24 @@ deleting, and moving messages still work. In the left pane:
 The command palette has matching entries: New folder, Rename selected folder,
 Delete selected folder, Hide or unhide selected folder, and Show hidden folders.
 Creating a folder is also possible from the move picker with `n`.
+
+### Finding a folder by typing
+
+With many folders, walking the tree is slow. Two prompts filter by typing
+instead. The filter is fuzzy: the letters you type must appear in the folder's
+full path in order, and spaces are ignored, so `acin` finds
+`Projects/Acme/Invoices`. Better matches (letters together, at the start of a
+word or path segment, or an exact piece of the name) come first.
+
+- `G` opens **Go to folder**. It searches every account (with more than one
+  account each result is prefixed with the account name) and skips hidden
+  folders unless hidden folders are shown. `Up`/`Down` (or `Ctrl+P`/`Ctrl+N`)
+  choose, `Enter` jumps to the folder in the sidebar, opening any collapsed
+  account or parent folders on the way, and `Esc` cancels. The command palette
+  has the same action, "Go to folder".
+- In the move picker (`m`), `/` switches from the tree to a flat, filtered list
+  of every folder in that account that the message(s) can move to. `Enter` moves
+  straight to the highlighted folder, and `Esc` returns to the tree.
 
 ## Needs You
 
@@ -399,15 +512,51 @@ Images supplied as MIME parts stay local even when their Content-Location is
 an HTTPS URL. If a previously loaded remote image has left the image cache,
 press `i` again when prompted to reload it.
 
+To always load remote images from a sender you trust (a newsletter, say),
+press `I` (Shift+I) in the content pane. TideMail loads this message's images
+and adds the sender's address to `[display] trusted_image_senders` in
+`config.toml`, so later messages from that address load remote images when
+opened, and `Ctrl+B` opens them in the browser with images on the first press.
+Press `I` again on a message from that sender to remove it; the status line says
+which happened. Matching is on the exact address, ignoring case. You can also
+add a whole domain by hand with an entry that starts with `@`:
+
+```toml
+[display]
+trusted_image_senders = ["news@example.com", "@shop.example"]
+```
+
+When a whole domain is trusted, pressing `I` on one of its senders excludes just
+that address: TideMail adds an entry starting with `!` and the status line says
+the rest of the domain stays trusted. Press `I` again on that sender to lift the
+exclusion. An exclusion always wins over a domain entry:
+
+```toml
+[display]
+trusted_image_senders = ["@shop.example", "!marketing@shop.example"]
+```
+
+Trust is checked for each message on its own sender, so in a conversation with
+several senders only the trusted ones load automatically. Senders not on the
+list are unaffected: their remote images stay blocked until you press `i`.
+
+Inside tmux, TideMail wraps its graphics escapes in tmux's passthrough, which needs
+`set -g allow-passthrough on` in `tmux.conf` (tmux 3.3+). Without it the images stay blank.
+TideMail's startup probe is not sent through passthrough, so inside tmux the terminal is
+recognised from the variables tmux inherited (for example `KITTY_WINDOW_ID`). If images stay
+blank even with passthrough on, set `TIDEMAIL_IMAGE_PROTOCOL=kitty` as described below.
+
 Choose **Settings → Display → Reading → Images** (`Auto` or `Off`) and press
 `Ctrl+S` to save. The change takes effect immediately; remote images still require
 `i` to load. The setting also shows whether inline images are supported.
 
-TideMail picks the graphics mode from your terminal's environment. If that finds
-nothing (for example inside a terminal multiplexer such as Herdr), it asks the
-terminal at startup whether it supports Kitty graphics and uses them if it
-does, so no setup is needed. To force the choice, set
-`TIDEMAIL_IMAGE_PROTOCOL=kitty` or `none`.
+TideMail picks the graphics mode from your terminal's environment, and
+recognises Herdr automatically. If that finds nothing (for example inside another
+terminal multiplexer), it asks the terminal at startup whether it supports Kitty
+graphics and uses them if it does, so no setup is needed. If images still show as
+text placeholders in a terminal that supports them, force the choice by launching
+with `TIDEMAIL_IMAGE_PROTOCOL=kitty` (or `none` to turn graphics off), for example
+`TIDEMAIL_IMAGE_PROTOCOL=kitty tidemail`.
 
 **foot and WezTerm: inline images are currently unsupported.** TideMail uses
 text placeholders there because the renderer requires Kitty Unicode placeholders
@@ -415,7 +564,8 @@ and virtual placements. foot supports Sixel images, which this renderer does not
 use. Email text and attachment saving still work; pressing `i` does not enable
 image display in these terminals.
 
-Search only reaches mail TideMail has cached. The first sync fetches the 100
+Search covers mail TideMail has cached; press `Ctrl+G` in message search to
+ask your mail servers for older matches. The first sync fetches the 100
 most recent inbox messages and 25 messages from other folders, whose attachments
 can make each batch much larger. Moving down past the last message in a folder
 pulls the next 100 from the server, so you can page back as far as it goes.
@@ -430,4 +580,4 @@ target. Mail text drops bare carriage returns while retaining CRLF line breaks.
 
 ---
 
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)

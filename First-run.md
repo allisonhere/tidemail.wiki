@@ -7,6 +7,8 @@ tidemail
 ```
 
 Press `M` to open the account manager, then add your IMAP and SMTP details.
+Deleting an account there removes its cached mail, local drafts and attachments,
+and outbox items from TideMail. Mail on the server is unaffected.
 Gmail, Outlook, Yahoo, and iCloud have their servers built in. For a **Custom**
 account, TideMail can look the servers up from your email address: type the
 address in the **Email / login** row at the top of the form and move on, and
@@ -31,6 +33,19 @@ tries, in order:
   (IMAP over TLS, sending over TLS or STARTTLS) with a password. If the file
   says your login is not your full address, the login row takes that login and
   your address moves to **From address**.
+
+```mermaid
+flowchart LR
+    A["Email address"] --> B{"SRV records?"}
+    B -->|yes| Z["Fill in the form"]
+    B -->|no| C{"MX at a known provider?"}
+    C -->|yes| Y["Switch to that provider"]
+    C -->|no| D{"Domain autoconfig file?"}
+    D -->|yes| Z
+    D -->|no| E["Enter servers yourself"]
+```
+
+Nothing connects or saves until you press `Ctrl+T` or `Ctrl+S`.
 
 The lookup runs in the background and only fills in the form: nothing
 connects or saves until you press `Ctrl+T` or `Ctrl+S`. DNS answers aren't
@@ -89,4 +104,4 @@ it. Use `-1` if you want an account to refresh only when you press `s`.
 
 ---
 
-[Source in TideMail at `5f0c5d2`](https://github.com/allisonhere/tidemail/blob/5f0c5d28154ee971300eec9aa5422e61ae0278ce/docs/guide.md)
+[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)
