@@ -26,7 +26,7 @@ unchanged. UID zero never means “newest message” in these operations.
 | `internal/config` | Config file load/save, account IDs, and secret storage in the system keyring (`TIDEMAIL_DISABLE_KEYRING` opts out). |
 | `internal/filter` | Deterministic mail rules. |
 | `internal/ai` | Summary providers: Claude, OpenAI, Gemini, and Ollama. |
-| `internal/plugin` | Experimental plugins: discovers plugins under the config dir, validates `plugin.toml`, runs one JSON request/response per process, enforces the `message_metadata`, `annotations`, and read-only query permissions, validates annotations before handing them to an `AnnotationStore`, and drives report rounds (`report.go`), validating every query (`query.go`) before a `QueryExecutor` runs it. It does not import `internal/db`; `internal/ui/plugins.go` adapts the database and holds the manual UI hooks and the annotation cache, and `internal/ui/tags.go` draws annotation tags. See [`plugins.md`](https://github.com/allisonhere/tidemail/wiki/Plugin-overview) and the Plugin API v1 docs in [`plugins/`](https://github.com/allisonhere/tidemail/wiki/Plugin-API). |
+| `internal/plugin` | Experimental plugins: discovers plugins under the config dir, validates `plugin.toml`, runs one JSON request/response per process, enforces the `message_metadata`, `annotations`, and read-only query permissions, validates annotations before handing them to an `AnnotationStore`, and drives report rounds (`report.go`), validating every query (`query.go`) before a `QueryExecutor` runs it. It also validates declarative screens (`screen.go`, `jsoncheck.go`: strict JSON, limits, ids) and builds terminal hand-over commands with a content fingerprint (`terminal.go`). It does not import `internal/db`; `internal/ui/plugins.go` adapts the database and holds the manual UI hooks and the annotation cache, `internal/ui/plugin_screen.go` runs screen sessions (one call per key press, stale replies dropped), `internal/ui/plugin_terminal.go` the approval and launch, and `internal/ui/tags.go` draws annotation tags. See [`plugins.md`](https://github.com/allisonhere/tidemail/wiki/Plugin-overview) and the Plugin API v1 docs in [`plugins/`](https://github.com/allisonhere/tidemail/wiki/Plugin-API). |
 | `internal/pgpmail` | PGP/MIME and inline-PGP structure for received mail: finds the encrypted or signed part (exact signed bytes included) and decodes it layer by layer through a plugin's `message.decode`. Pure MIME work, no cryptography; the plugin does that. Outgoing PGP/MIME is assembled in `internal/smtp/protection.go` and protected by `mailapp.Protect` before a message is queued. |
 | `internal/pluginquery` | Executes plugin report queries against the cache: header columns only, fixed allowlists, keyset pagination, sanitized strings, and aggregate analytics. Also loads synthetic fixture mailboxes for `tidemail plugin test`. |
 | `internal/conversation` | Pure conversation model shared by the UI and plugin queries: Message-ID threading, participant parsing, and Waiting on Them. |
@@ -34,6 +34,7 @@ unchanged. UID zero never means “newest message” in these operations.
 | `internal/termimage` | Terminal graphics: protocol detection, cell geometry, and the Kitty Unicode-placeholder backend. |
 | `internal/clipboard` | System clipboard access. |
 | `internal/omarchy` | Reads the active Omarchy desktop palette for the matching theme. |
+| `internal/themefile` | Custom theme files: strict parsing and canonical writing of `themes/*.toml`, and a descriptor-based store that never follows symlinks or blocks on special files. It does not import `internal/ui`; the UI turns a validated spec into a theme. |
 | `internal/update` | Release checks, verified downloads, and system-package detection for in-app updates. |
 | `cmd/editortest`, `cmd/kittytest` | Manual test harnesses for the editor and Kitty graphics. |
 
@@ -288,6 +289,32 @@ and error text. No message metadata, credentials, or plugin environment is
 included in this status. Manual runs remain independent of automatic-event
 failure counts and pause state.
 
+### Plugin screens and terminal hand-over
+
+`internal/plugin/screen.go` validates a `ui.screen` response (strict JSON from
+`jsoncheck.go`: UTF-8, depth, repeated keys; every limit and id rule) and
+`Manager.Screen` runs one call per event. `internal/ui/plugin_screen.go` owns the
+session: one call per key press, a request id so a stale reply is dropped, `Esc`
+cancels a call in flight, and an action is checked against the last accepted
+screen before it is sent. `plugin_screen_render.go` draws lists, forms and views
+in the user's theme, and a color field reuses the tag-color picker
+(`color_picker.go`). A plugin with the `theme_preview` permission may ask for an
+isolated preview (`theme_preview.go`); applying a theme is a separate,
+confirmed host action. `ui.terminal` programs are started by
+`Manager.TerminalCommand` through `tea.ExecProcess`, after an approval bound to a
+SHA-256 of the executable (`terminal.go`, `plugin_terminal.go`).
+
+### Custom themes
+
+`internal/themefile` parses and writes `themes/*.toml` and reads the folder
+through a pinned directory descriptor (no symlinks followed, no clobbering,
+identity-checked replace and delete). `internal/ui/theme_custom.go` publishes the
+validated palettes as an atomic registry snapshot; they are named `user/<stem>`,
+built with the same contrast correction as `match-omarchy`, and selected by
+name rather than index. The folder is rescanned when the theme picker or
+Settings opens. Theme Studio (`examples/plugins/theme-studio`) is a plugin that
+edits these files through the same store.
+
 ### Terminal images
 
 `rich_images.go` owns the image store. Moving the cursor only records which
@@ -358,4 +385,4 @@ existing SQLite file URIs and in-memory databases remain supported.
 OAuth transport gates run before IMAP/SMTP plaintext dialing and token refresh.
 SMTP XOAUTH2 also rejects `ServerInfo.TLS == false` before constructing the bearer
 response. Implicit TLS on port 465 remains independent of the STARTTLS setting.
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/architecture.md)
+[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/architecture.md)

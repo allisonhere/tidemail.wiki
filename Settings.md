@@ -67,7 +67,7 @@ Turning mouse support on trades away your terminal's native click-drag text
 selection while it's enabled.
 
 - General: browser command, confirm before quitting, desktop notifications, mouse support, and the **Downloads folder** for saved attachments, logs and plugin reports (`download_dir` in `config.toml`)
-- Display: theme, icons, support reminder, tag style and colors, message tags (header row, tag names and colors), Needs You and Waiting on Them sidebar rows, date format, mark-read behavior, focus line, show sender, unread-first ordering, actionable links, reading width, density, and show email headers
+- Display: theme (built-in, or a [custom theme](Themes#your-own-themes) from `~/.config/tidemail/themes/`), icons, support reminder, tag style and colors, message tags (header row, tag names and colors), Needs You and Waiting on Them sidebar rows, date format, mark-read behavior, focus line, show sender, unread-first ordering, actionable links, reading width, density, and show email headers
 - Editor: compose keys, vim keys, advanced regex search, spell check and its language, send delay, and maximum delivery attempts
 - CLI: quit after send or draft, skip the review step, and the default signature for the interactive `tidemail cli` wizard
 - Accounts: connection details, From address, signature, color, and sync interval.

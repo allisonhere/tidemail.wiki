@@ -117,7 +117,7 @@ A failed call never changes stored annotations.
 
 ## Methods
 
-API v1 has seven methods:
+API v1 has these methods:
 
 <!-- drift:methods -->
 ```text
@@ -128,6 +128,7 @@ plugin.test
 report.run
 message.decode
 message.prepare
+ui.screen
 ```
 
 | Method | Caller and timing | Requires | `data` sent | Your `data` |
@@ -139,6 +140,8 @@ message.prepare
 | `report.run` | the user, with `enter` in the plugin list; once per round | `capabilities = ["report.run"]` | the round, context, your state, and query results | `{"queries": …, "state": …}`, `{"report": …}`, or `{"view": …}`; see [queries.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Queries) and [views.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Views) |
 | `message.decode` | the user opening a received message that is encrypted or signed; once per protected part | `message_raw` | one [decode request](https://github.com/allisonhere/tidemail/wiki/Plugin-Protocol#messagedecode) | the plaintext and a signature verdict |
 | `message.prepare` | the user sending a message with Sign or Encrypt on | `message_compose` | one [prepare request](https://github.com/allisonhere/tidemail/wiki/Plugin-Protocol#messageprepare) | an armored signature or an armored encrypted message |
+| `contacts.search` | the user pressing `ctrl+t` in a recipient field | `contacts_read`, and the user naming the plugin in `[contacts] provider` | one [search request](https://github.com/allisonhere/tidemail/wiki/Plugin-Protocol#contactssearch) | a list of matching contacts |
+| `ui.screen` | the user, with `enter` (or `o`) on the plugin in the plugin list, and then once per action they press | `capabilities = ["ui.screen"]` | an [event](https://github.com/allisonhere/tidemail/wiki/Plugin-UI#the-loop), your opaque `state`, and (with `theme_preview`) the active theme | a screen or a close, with new `state`; see [ui.md](https://github.com/allisonhere/tidemail/wiki/Plugin-UI) |
 
 `message.metadata` and `message.received` go through the same permission
 checks, validation, and storage. Treat them the same way; the method name
@@ -149,6 +152,16 @@ message (see
 For `plugin.test`, TideMail shows your `message` on the status line and the
 whole `data` in a result window. The inner `ok` is for your own reporting;
 TideMail does not act on it.
+
+### `ui.screen`
+
+Opens and drives a declarative screen: a list or a form, an optional
+structured view, and up to six actions. Every call is one short-lived process
+with the same request and response envelopes as any other method; your `data` is
+exactly one of `{"screen": …, "state": …}` or `{"close": …}`. The format, the
+validation rules and every limit are in [ui.md](https://github.com/allisonhere/tidemail/wiki/Plugin-UI). `ui.terminal` is not a
+protocol method: it launches the manifest's `terminal_command` as an ordinary
+program on the terminal.
 
 ### `message.metadata`
 
@@ -264,6 +277,28 @@ unprotected.
 Both methods may wait on a passphrase or smartcard prompt, so they get the
 manifest's `timeout` (up to 120 seconds) instead of the 5-second default.
 
+### `contacts.search`
+
+Sent, with the `contacts_read` permission, when the user presses `ctrl+t` in
+To, Cc or Bcc and the plugin is named in `[contacts] provider`. It is never
+sent while the user types, and it times out after 5 seconds.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `query` | string | The recipient text being typed, trimmed, at most 200 characters. |
+| `limit` | number | The most matches TideMail will show (50). |
+
+Answer with:
+
+```json
+{"contacts": [{"addr": "ann@example.com", "name": "Ann Lee"}]}
+```
+
+`addr` must be one bare address (no display name). `name` is optional. A match
+with an invalid address, a control character or an escape sequence is dropped,
+and the list is cut to the limit. TideMail shows at most five matches and
+stores none of them. An error is shown in compose and changes nothing.
+
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/plugins/protocol.md)
+[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/protocol.md)

@@ -69,6 +69,9 @@
 | `Ctrl+C` / `y` in the content pane | Copy a mouse selection |
 | `↑` / `↓`, `Tab`, `Ctrl+D` while typing a search | Browse, complete from, or forget search history |
 | `Ctrl+T` in To, Cc or Bcc | Look up the recipient with a contacts plugin |
+| `Enter` / `o` in the plugin list | `Enter` runs the plugin's default (a report, a screen or a terminal program); `o` chooses another when it offers more than one |
+| `Tab`, `/`, `[` `]` on a plugin screen | Move between the screen and its action bar; filter a long list; previous / next page. `Esc` closes the screen |
+| `a` in a theme preview | Apply the previewed theme after you confirm (saved themes only); `Esc` goes back |
 | `Ctrl+D` | Save attachments to folder |
 | `Ctrl+G` | AI grammar & spell check (compose). The preview fits the screen and scrolls with `↑`/`↓`, `PgUp`/`PgDn`, and `Home`/`End`; `y` accepts, `n` or `Esc` cancels |
 | `F7` | Offline spell check (compose); needs Settings → Editor → Spell check |

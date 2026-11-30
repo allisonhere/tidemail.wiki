@@ -27,10 +27,17 @@ A plugin can:
   and thread lists, stored annotations, aggregate **analytics** such as volume
   and category counts) and return a report the user reads in TideMail, as
   text or as a **structured view** (tiles, sparklines, bars, heatmaps,
-  tables) that TideMail draws in the user's theme colors.
+  tables) that TideMail draws in the user's theme colors;
+- open **screens**: a list or a form (text, bool, select and color fields), an
+  optional structured view and a few actions, which TideMail draws in its own
+  windows and theme and answers one user step at a time
+  ([ui.md](https://github.com/allisonhere/tidemail/wiki/Plugin-UI));
+- **hand over the terminal** to a program of its own, after the user approves
+  that program ([ui.md](https://github.com/allisonhere/tidemail/wiki/Plugin-UI#terminal-hand-over)).
 
-A plugin cannot change mail, send mail, trigger TideMail actions, add UI,
-choose colors, or access TideMail's database directly. It reads message
+A plugin cannot change mail, send mail, trigger TideMail actions on its own,
+draw its own interface, choose colors for annotations, tags or any other part of
+the UI, or access TideMail's database directly. It reads message
 content only if it declares `message_raw` or `message_compose` (for
 cryptography plugins; see [permissions.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Permissions)). It sees another plugin's annotations only through `query.annotations`, with
 permission. Anything a plugin returns other than annotations is only
@@ -65,7 +72,8 @@ displayed.
 | [settings.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Settings) | bool/select/secret settings, storage, secrets, `plugin.test` |
 | [queries.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Queries) | `report.run`: rounds, read-only queries, fields, scopes, pagination, limits |
 | [analytics.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Analytics) | aggregate statistics: volume, categories, attention, response times, contacts |
-| [views.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Views) | structured report views: tiles, sparklines, bars, heatmaps, tables, drawn in the user's theme |
+| [views.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Views) | structured report views: tiles, sparklines, bars, heatmaps, tables, swatches, drawn in the user's theme |
+| [ui.md](https://github.com/allisonhere/tidemail/wiki/Plugin-UI) | `ui.screen` and `ui.terminal`: declarative list and form screens, actions, confirmations, previews, and terminal hand-over |
 | [security.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Security) | the trust model and every runtime restriction |
 | [distribution.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Distribution) | the official catalog: release layout, `catalog.json`, and how TideMail installs |
 | [compatibility.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Compatibility) | what API v1 promises, and what may change |
@@ -138,4 +146,4 @@ plugin in **Plugins (experimental)**. The user guide describes them:
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/plugins/README.md)
+[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/README.md)

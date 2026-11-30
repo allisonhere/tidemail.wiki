@@ -20,7 +20,10 @@ plugin returns is treated as an instruction.
   thread lists, stored annotations, aggregate analytics). TideMail runs them
   itself; plugins never get database access.
 - Plugins provide semantics; TideMail controls presentation. Tag styles and
-  colors come from the user's settings and theme, never from a plugin.
+  colors come from the user's settings and theme, never from a plugin. A plugin
+  can still open **screens** (lists and forms that TideMail draws) or, after
+  your approval, a **terminal program** of its own; see
+  [plugins/ui.md](https://github.com/allisonhere/tidemail/wiki/Plugin-UI).
 - Plugins are not sandboxed by the operating system. Only install plugins you
   trust.
 
@@ -51,10 +54,15 @@ The developer documentation is in [`docs/plugins/`](https://github.com/allisonhe
 | [security](https://github.com/allisonhere/tidemail/wiki/Plugin-Security) | trust model and runtime restrictions |
 | [distribution](https://github.com/allisonhere/tidemail/wiki/Plugin-Distribution) | the official catalog and how TideMail installs plugins |
 | [compatibility](https://github.com/allisonhere/tidemail/wiki/Plugin-Compatibility) | what API v1 promises |
+| [ui](https://github.com/allisonhere/tidemail/wiki/Plugin-UI) | `ui.screen` and `ui.terminal`: declarative screens, theme previews, terminal hand-over |
+| [developer-tools](https://github.com/allisonhere/tidemail/wiki/Plugin-Developer-Tools) | `tidemail plugin scaffold`, `validate` and `test` (including screens) |
 
 Small, tested example plugins are in
-[`examples/plugins/example/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/example) and
-[`examples/plugins/analytics/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/analytics) (a report). A
+[`examples/plugins/example/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/example),
+[`examples/plugins/analytics/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/analytics) (a report) and
+[`examples/plugins/screen/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/screen) (a screen). The
+first-party [Theme Studio](https://github.com/allisonhere/tidemail/wiki/Themes#theme-studio) is in
+[`examples/plugins/theme-studio/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/theme-studio). A
 GnuPG plugin that decrypts, verifies, signs and encrypts mail is in
 [`plugins/pgp` in the plugins repository](https://github.com/allisonhere/tidemail-plugins/tree/main/plugins/pgp).
 
@@ -75,4 +83,4 @@ the code, so keep them in step when the protocol changes.
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/plugins.md)
+[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins.md)

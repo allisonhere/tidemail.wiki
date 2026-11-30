@@ -11,10 +11,12 @@ network = false
 message_body = false
 message_raw = false
 message_compose = false
+contacts_read = false
 messages_query = false
 threads_query = false
 annotations_query = false
 analytics_read = false
+theme_preview = false
 ```
 
 | Permission | What TideMail does with it | Enforced by TideMail? |
@@ -25,10 +27,12 @@ analytics_read = false
 | `message_body` | Reserved. No API v1 method sends message bodies, whatever this says. | Not applicable. |
 | `message_raw` | Allows `message.decode`: when you open an encrypted or signed message, TideMail sends the plugin the encrypted or signed part so it can decrypt or verify it. See [protocol.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Protocol#messagedecode). | **Yes**, before the process starts, on every call. |
 | `message_compose` | Allows `message.prepare`: when you send with Sign or Encrypt on, TideMail sends the plugin the outgoing message content so it can sign or encrypt it. See [protocol.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Protocol#messageprepare). | **Yes**, before the process starts, on every call. |
+| `contacts_read` | Allows `contacts.search`: when you press `ctrl+t` in To, Cc or Bcc, TideMail sends the text you typed in that field to the plugin named by `[contacts] provider`. Nothing it returns is stored. See [protocol.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Protocol#contactssearch). | **Yes**, before the process starts, on every call. |
 | `messages_query` | Allows the `query.messages` report query: allowlisted header fields of messages in a scope, a bounded page at a time. | **Yes**, for every query, before it runs. |
 | `threads_query` | Allows `query.threads`: conversation summaries (participants, counts, latest message, Needs You / Waiting on Them state). | **Yes**, for every query. |
 | `annotations_query` | Allows `query.annotations`: stored plugin annotations on messages you name. With `analytics_read` it also allows `query.classification`. | **Yes**, for every query. |
 | `analytics_read` | Allows the `analytics.*` queries: computed counts and statistics, not message records. | **Yes**, for every query. |
+| `theme_preview` | Lets a `ui.screen` plugin answer a user's action with a candidate theme, which TideMail shows in an isolated preview and also sends the plugin the configured theme name. Nothing is applied unless the user confirms a separate host action, and tag colors are never touched. See [ui.md](https://github.com/allisonhere/tidemail/wiki/Plugin-UI#theme-previews). | **Yes**, on every response. |
 
 `message_raw` and `message_compose` are the deliberate exceptions to "plugins
 never see message content": they exist for cryptography plugins such as PGP.
@@ -80,4 +84,4 @@ trust. The runtime restrictions TideMail does apply are listed in
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/plugins/permissions.md)
+[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/permissions.md)

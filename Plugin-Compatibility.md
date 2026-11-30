@@ -58,15 +58,20 @@ These are additions or runtime policy, not protocol:
 
 These do not exist in API v1. Do not rely on them:
 
-- custom plugin panes, screens, or HTML UI (structured views are drawn by
-  TideMail from semantic blocks);
-- plugin-defined colors, styles, or glyphs;
+- arbitrary plugin drawing: screens are declarative (lists, forms, views and
+  actions) and TideMail draws them; there is no HTML, canvas or custom pane;
+- plugin-defined colors, styles, or glyphs for annotations, tags or any part of
+  the interface (a screen may show a palette it edits as a `swatch` or a
+  `color` field, and a theme tool may ask for a user-confirmed preview, but
+  never restyles TideMail);
 - toolbar or menu extensions, or plugin-defined keybindings;
 - mutating mail (moving, deleting, flagging, sending), or any write through
   queries;
 - direct database access, SQL, or arbitrary query expressions;
 - long-running background daemons: every call is one short-lived process;
 - message bodies beyond the encrypted or signed parts sent by `message.decode` and `message.prepare` (the `message_body` permission is reserved).
+- a plugin acting on its own: a screen call is sent only after a key press, and
+  a plugin never runs between calls.
 
 Plugin support in TideMail is experimental. The protocol rules above apply to
 API v1, but the plugin UI and runtime policy may change freely, and there is no
@@ -74,4 +79,4 @@ promise yet about how long a given API version will be supported.
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/plugins/compatibility.md)
+[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/compatibility.md)

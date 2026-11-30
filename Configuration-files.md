@@ -118,6 +118,22 @@ smtp_user = "me@example.com"   # SMTP login, when it differs from user
 signature_html_file = "~/signature.html"
 ```
 
+Custom themes and plugin approvals use the same configuration folder:
+
+```toml
+theme = "user/ocean"           # a custom theme: ~/.config/tidemail/themes/ocean.toml
+
+[plugins.my-plugin]
+terminal_consent = "<sha256>"  # written by TideMail when you approve the plugin's terminal program
+```
+
+Theme files live in `~/.config/tidemail/themes/` (see [Themes](Themes#your-own-themes)):
+a `theme` that names a missing or invalid custom theme is kept, not reset, when
+you save other settings. `terminal_consent` is set by TideMail, not by hand: it
+is the fingerprint of the exact program you approved, and it is removed by
+**Revoke terminal access** in the plugin's settings (see [Plugins](Plugins)). Plugins
+themselves are installed under `~/.config/tidemail/plugins/`.
+
 ## HTML signature
 
 Under the signature box in the account form, **HTML Signature** takes the path to

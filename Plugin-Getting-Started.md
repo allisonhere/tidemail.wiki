@@ -239,6 +239,20 @@ methods. After a restart, users turn it on per plugin: select it in
 **Plugins (experimental)** and press `a`. Nothing is sent automatically until
 they do. See [events.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Events).
 
+## 12. Going further
+
+A plugin can do more than tag mail:
+
+- **Reports** that ask TideMail read-only questions and answer with text or a
+  structured view: [queries.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Queries), [views.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Views).
+- **Screens**: lists and forms that TideMail draws in its own windows and
+  theme, answered one key press at a time, and an optional hand-over of the
+  terminal to your own program: [ui.md](https://github.com/allisonhere/tidemail/wiki/Plugin-UI). The starter in
+  [`examples/plugins/screen/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/screen) is a complete
+  to-do list in about 150 lines.
+- **Testing** all of it without opening TideMail, including replaying screen
+  events: [developer-tools.md](https://github.com/allisonhere/tidemail/wiki/Plugin-Developer-Tools).
+
 ## The same plugin in Python
 
 ```python
@@ -265,4 +279,4 @@ TideMail runs the file directly, without a shell.
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/plugins/getting-started.md)
+[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/getting-started.md)

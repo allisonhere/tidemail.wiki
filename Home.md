@@ -13,7 +13,7 @@ TideMail is a keyboard-first email client for the terminal. Start with [installa
 - [Write mail](Writing-mail) and [manage contacts](Contacts)
 - [Sign in and manage credentials](Accounts-and-authentication)
 - [Use plugins](Plugins), including [PGP encryption and signing](Keyboard-shortcuts#pgp-encryption-and-signing)
-- [Look up keyboard shortcuts](Keyboard-shortcuts), [themes](Themes), [settings](Settings), and [configuration files](Configuration-files)
+- [Look up keyboard shortcuts](Keyboard-shortcuts), [themes](Themes) (including [your own themes and Theme Studio](Themes#your-own-themes)), [settings](Settings), and [configuration files](Configuration-files)
 
 ## Use the CLI
 
@@ -23,7 +23,7 @@ TideMail is a keyboard-first email client for the terminal. Start with [installa
 
 - [Architecture](Architecture)
 - [Plugin overview](Plugin-overview) and [Plugin API](Plugin-API)
-- [Build your first plugin](Plugin-Getting-Started)
+- [Build your first plugin](Plugin-Getting-Started) and [plugin screens and terminal hand-over](Plugin-UI)
 - [Development flags](Development-flags) and [Google OAuth release setup](Google-OAuth-release)
 
 The wiki is a readable copy of the [documentation in the TideMail repository](https://github.com/allisonhere/tidemail/tree/main/docs). The repository is the source of truth. Each page links to its source revision at the bottom.

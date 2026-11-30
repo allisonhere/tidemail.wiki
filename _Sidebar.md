@@ -21,4 +21,5 @@
 - [Plugin overview](Plugin-overview)
 - [Plugin API](Plugin-API)
 - [Build a plugin](Plugin-Getting-Started)
+- [Plugin screens and terminal](Plugin-UI)
 - [Plugin reference](Plugin-Manifest)
