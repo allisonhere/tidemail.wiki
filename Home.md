@@ -12,7 +12,7 @@ TideMail is a keyboard-first email client for the terminal. Start with [installa
 - [Read and organize mail](Reading-and-organizing-mail)
 - [Write mail](Writing-mail) and [manage contacts](Contacts)
 - [Sign in and manage credentials](Accounts-and-authentication)
-- [Use plugins](Plugins), including [PGP encryption and signing](Keyboard-shortcuts#pgp-encryption-and-signing)
+- [Use plugins](Plugins) and browse the [plugin catalog](Plugin-Catalog), including [PGP encryption and signing](Keyboard-shortcuts#pgp-encryption-and-signing)
 - [Look up keyboard shortcuts](Keyboard-shortcuts), [themes](Themes) (including [your own themes and Theme Studio](Themes#your-own-themes)), [settings](Settings), and [configuration files](Configuration-files)
 
 ## Use the CLI

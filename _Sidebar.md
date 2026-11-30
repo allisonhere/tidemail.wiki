@@ -10,6 +10,7 @@
 - [Accounts and authentication](Accounts-and-authentication)
 - [Configuration files](Configuration-files)
 - [Plugins](Plugins)
+- [Plugin catalog](Plugin-Catalog)
 - [Keyboard shortcuts](Keyboard-shortcuts)
 - [Themes](Themes)
 - [Settings](Settings)
