@@ -107,6 +107,10 @@ and delete. It is built from the TideMail repository
 see [Plugin UI](https://github.com/allisonhere/tidemail/wiki/Plugin-UI)) and is
 not part of the plugin catalog yet.
 
+![Theme Studio library listing three custom themes, with the active one marked](https://raw.githubusercontent.com/wiki/allisonhere/tidemail/images/plugin-theme-studio-library.png)
+
+*The Theme Studio library. See [Theme Studio](Catalog-Theme-Studio) for more screenshots, including the preview and the editor.*
+
 Studio is an ordinary plugin: TideMail draws its screens, and TideMail itself,
 not the plugin, loads your themes folder. Studio writes through the same checks as
 above (no links followed, no overwriting by accident, a file changed behind its
