@@ -61,6 +61,32 @@ A flat set of regular files: `plugin.toml`, the executable the manifest names as
 files, or more than 16 files. The manifest inside must agree with the catalog on
 `id`, `version`, `api` and every permission.
 
+## Plugins built from the TideMail repository
+
+A catalog entry's download URLs may point at any GitHub release, not only the
+plugins repository's. **Theme Studio** relies on this: it imports TideMail's
+internal packages, so it can only be built from this repository. A TideMail
+release therefore carries its tarballs, built by
+[`scripts/build-theme-studio.sh`](https://github.com/allisonhere/tidemail/blob/main/scripts/build-theme-studio.sh) in the
+release workflow:
+
+| Asset | What it is |
+| --- | --- |
+| `theme-studio-<version>-<os>-<arch>.tar.gz` | flat: `plugin.toml` and `tidemail-plugin-theme-studio`, for linux and darwin on amd64 and arm64 |
+| `SHA256SUMS-theme-studio` | the tarballs' hashes (separate from the app's `SHA256SUMS`, which the updater reads) |
+| `theme-studio-catalog.json` | the plugin's entry for `catalog.json`: id, version, permissions and the asset URLs and hashes |
+
+`<version>` is the plugin's own version from its `plugin.toml`, not TideMail's.
+The plugins repository's release adds `theme-studio-catalog.json` to its
+`catalog.json`; nothing else is needed there. A test
+(`internal/plugincatalog/theme_studio_test.go`) builds the tarball and runs it
+through the real catalog parser and installer. There is no Windows build, because
+custom themes are Unix-only.
+
+Publish the catalog entry only after the TideMail release that contains
+`ui.screen` support is out: the catalog has no minimum-version field, and older
+TideMails reject the plugin's manifest.
+
 ## What TideMail does
 
 1. Fetches the catalog (HTTPS, GitHub hosts only, at most 1 MiB) and validates
@@ -91,4 +117,4 @@ asks for. There is no signature scheme yet.
 
 ---
 
-[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/distribution.md)
+[Source in TideMail at `b53bf46`](https://github.com/allisonhere/tidemail/blob/b53bf466110fc759652c6ef88c8ebfcf3c799f95/docs/plugins/distribution.md)
