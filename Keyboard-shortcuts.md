@@ -77,6 +77,7 @@
 | `Tab`, `/`, `[` `]` on a plugin screen | Move between the screen and its action bar; filter a long list; previous / next page. `Esc` closes the screen |
 | `a` in a theme preview | Apply the previewed theme after you confirm (saved themes only); `Esc` goes back |
 | `Ctrl+D` | Save attachments to folder |
+| `Alt+O` | Open one attachment with the default application (risky types ask first; encrypted mail is refused) |
 | `Ctrl+G` | AI grammar & spell check (compose). The preview fits the screen and scrolls with `↑`/`↓`, `PgUp`/`PgDn`, and `Home`/`End`; `y` accepts, `n` or `Esc` cancels |
 | `F7` | Offline spell check (compose); needs Settings → Editor → Spell check |
 | `Alt+M` in compose | Maximize the compose panel across the full terminal; press again to restore. The application status bar is hidden; compose notifications (including autosave failures) appear in the composer footer. Each new compose, reply, forward, or reopened draft starts compact. |
