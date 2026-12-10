@@ -283,17 +283,49 @@ creating it. Saved logs and plugin reports use the same downloads folder.
 
 ## Filters
 
-**Manage filters (AI rules)** in the command palette lists your saved rules.
-Press `n`, choose an account (or **All accounts**), and describe the rule in
-plain English. If an AI provider is configured, it turns the description into a
-local rule that you review before saving. The rule then runs without an AI call
-per message, on new mail as it arrives and on demand (`t` tests, `r` runs, `a`
-runs every rule on all mail).
+Filters move, archive, mark read, or delete mail as it arrives. They run on your
+computer; an AI provider is only ever used to help write them. Find them under
+**Settings → Filters** (the section after AI) or **Manage filters** in the
+command palette.
 
-In the list, `e` edits the selected rule: its description opens in the same box,
-`Enter` rebuilds the rule from the changed text, and saving replaces the old rule
-in place, keeping its position, account, and on/off state. `d` deletes the
-selected rule, but only on a second press; any other key cancels.
+**Settings → Filters** shows your rules at a glance, starts a new one, and has the
+**Run filters on new mail** switch. Off pauses every filter on arriving mail
+(`filters_enabled = false` in `config.toml`); testing and running a filter by
+hand in **Manage filters** still work, and the manager says filters are paused.
+
+Press `n` in **Manage filters** to make a rule. With an AI provider set up you
+choose **Build by hand** (`b`) or **Describe in English** (`d`); without one you
+go straight to the form.
+
+**Build by hand** is a form, so no AI is needed:
+
+- **Applies to** picks an account or **All accounts**, and **Match** says whether
+  all or any of the conditions must hold.
+- Each condition is a field, an operator, and a value: **From**, **To**, **Cc**,
+  **Subject** and **Body** (contains, does not contain, is, starts with, ends
+  with), **Attachment** (is present, is absent), or **Tag** (is, is not). Add up
+  to eight; `Ctrl+D` removes the focused one.
+- **Then** is the action: move to a folder, mark as read, archive, mark as spam,
+  or delete. A move also asks for the **Folder**, which may be an existing folder
+  or a new one. **Name** is an optional label.
+- A tag value and a folder list the matching tags and folders as you type.
+- Under the form the rule is shown in words with how many cached messages in the
+  inbox it would match, so you see what it does before it exists. A rule that is
+  not ready says what is missing.
+
+Keys: `↑`/`↓` move between rows, `Tab`/`Shift+Tab` between cells, `←`/`→` (or
+`Enter`/`Space`) change a choice, `Ctrl+S` goes to review, and `Esc` goes back.
+Review is the same screen the AI flow uses, where `r` and `a` also run the rule.
+
+**Describe in English** has an AI provider turn a sentence into the rule, which you
+review before saving. On that review screen `e` edits the sentence and `f` opens
+the rule in the form to adjust it by hand.
+
+In the list, `e` opens the selected rule in the form, and saving replaces it in
+place, keeping its position, account, and on/off state. `E` rewords it instead:
+its description reopens and the AI rebuilds the rule. `d` deletes the selected
+rule, but only on a second press; any other key cancels. Rules run on new mail as
+it arrives and on demand (`t` tests, `r` runs, `a` runs every rule on all mail).
 
 A rule can test a message's tags, the same ones message rows and `#tag` search
 use: `reply`, `urgent`, `important`, a category, or an IMAP tag such as Work or
