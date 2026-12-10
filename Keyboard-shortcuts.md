@@ -39,6 +39,8 @@
 | `R` | Mark selected mailbox/account read |
 | `/` | Search cached messages |
 | `Ctrl+G` in message search | Search the mail servers for the current query |
+| `#` / `!` while typing a search or a filter description | `#` opens the tag list (search and filter boxes), `!` the folder list (filter box); `↑`/`↓` choose, `Tab` or `Enter` insert, `Esc` closes the list |
+| `e`, `d` then `d` in Manage filters | Edit the selected rule from its description; delete it (a second `d` confirms, any other key cancels) |
 | `Shift+Left` / `Shift+Right` | Resize the accounts pane |
 | `Shift+Up` / `Shift+Down` | Resize the messages/content split |
 | `u` | Toggle unread-only view |
