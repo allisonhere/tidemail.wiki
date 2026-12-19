@@ -76,7 +76,7 @@ clears them. **Message annotations** in the palette lists all of a message's
 annotations. Running a plugin can move messages into or out of Needs You at once;
 snoozed messages stay snoozed, and Waiting on Them does not use annotations.
 
-### Local classification corrections
+## Local classification corrections
 
 Press `e` to open the classification editor. You can also
 search the command palette for **Edit tags / Correct classification**, or press
@@ -115,14 +115,18 @@ tags**:
   tag: needs reply, urgency, importance, the default category color, and the
   known categories (github, shipping, security, suspicious, calendar,
   newsletter, support, social, billing, receipt, notification, personal). Other categories use the
-  default category color. Select a tag and press `b` or `f` to open a visual
+  default category color. Your server tags, such as Work or one a filter created, are
+  listed after them; picking a color there sets it in every account that has the tag,
+  and the text color follows from it. Select a tag and press `b` or `f` to open a visual
   color picker for that swatch: `tab` moves between the RGB sliders (or the
   HSL field in HSL mode, toggled with `m`) and the hex/R/G/B/H/S/L fields,
   `↑↓←→` adjust whatever has focus, and `enter` on a field types an exact
   number while `enter` elsewhere applies the color and returns to the list.
   `#` jumps straight to typing a hex value, `y` copies the current hex to the
   clipboard, and `esc` cancels without changing anything. Press `r` on a tag
-  to reset both its colors to follow the theme. Changes apply and save the
+  to reset both its colors to follow the theme. A color is the same on every theme and
+  is adjusted when drawn (lighter or darker, keeping its hue) so it stands out from the
+  row and its text stays readable. Changes apply and save the
   moment you confirm; colors you do not set follow the theme, and plugins can
   never choose colors.
 
@@ -197,7 +201,7 @@ adjusted for readability. Nothing changes while it is open and `Esc` goes back.
 Press `a` and confirm to use a saved theme; TideMail does that itself, never the
 plugin, and only if the theme file is unchanged since the preview. The first-party
 **Theme Studio** plugin (built from the repository's `examples/plugins/theme-studio/`)
-uses this to manage your [custom themes](https://github.com/allisonhere/tidemail/wiki/Themes#your-own-themes).
+uses this to manage your [custom themes](https://github.com/allisonhere/tidemail/blob/main/docs/themes.md#theme-studio).
 
 Open **Settings → Plugins** to administer plugins directly in the right-hand
 pane. Press `→` to focus the list, `↑`/`↓` to select a plugin, and `s` to edit
@@ -219,4 +223,4 @@ plugin, see [`plugins.md`](https://github.com/allisonhere/tidemail/wiki/Plugin-o
 
 ---
 
-[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/guide.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/guide.md)

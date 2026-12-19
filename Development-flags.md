@@ -64,4 +64,4 @@ it takes the self-install path. Check update-on-startup is enabled, or use
 
 ---
 
-[Source in TideMail at `65f889c`](https://github.com/allisonhere/tidemail/blob/65f889c491fd932b34bedac43c6a24ffc6739469/docs/flags.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/flags.md)

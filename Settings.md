@@ -6,6 +6,12 @@ Press `S` to open Settings.
 
 *Display settings include the theme, layout density, pane corners, icons, and sidebar visibility. Move between sections on the left and edit their options on the right.*
 
+Move with `↑`/`↓` or `j`/`k`, and `Tab` for the next row. A text row, such as
+**Browser command** or **Ollama URL**, is only highlighted until you press
+`Enter`; then it takes typing. `Enter` keeps what you typed and `Esc` puts the
+old value back. Moving to another row (`↑`/`↓`, `Tab`) or `Ctrl+S` also keeps
+it. Clicking a text row opens it straight away.
+
 Under **Display**, **Pane header bars** controls the title-and-shortcut row above
 each pane. When disabled, those rows disappear to make more room for content;
 the focused pane's title and shortcuts appear in the bottom status line instead.
@@ -16,6 +22,13 @@ hide those two rows when turned off. Only the row goes away: nothing is deleted,
 `Z` snooze and dismissals still work, and turning the setting back on restores the
 view as it was. If you turn off the view you have open, TideMail returns to the
 Unified Inbox.
+
+Mouse-driven text selection and copying in the reading pane is available with
+Focus Line either enabled or disabled. With Mouse support on, left-drag over text
+and press **Ctrl+C** (or `y`) to copy it, preserving displayed line breaks. Release keeps
+the highlight; another click clears it. Drag above or below the reader to
+autoscroll and extend the selection. Keyboard navigation clears the mouse
+selection. Clicking or dragging hyperlinks never opens them.
 
 **Mouse support** is off by default, so your terminal's own native
 click-drag text selection and copy keep working untouched. Turn it on to use:
@@ -34,7 +47,7 @@ click-drag text selection and copy keep working untouched. Turn it on to use:
   The wheel never changes which pane is focused.
 - **Right-click** a row to select it and open a small menu at the pointer with
   just the actions for what you clicked: a folder offers sync, new, rename,
-  hide/unhide, and delete; an account offers new folder, sync all, and manage
+  hide/unhide, and delete, and Trash and Junk add Empty; an account offers new folder, sync all, and manage
   accounts; a message (in the list or the reading pane) offers reply, reply all,
   forward, archive, move, delete, read/unread, and snooze. Click an item to run
   it, or use `j`/`k` (or the arrows) and `Enter`; `Esc` or a click elsewhere
@@ -48,7 +61,8 @@ Dialogs take mouse input too:
   moves three rows in most lists, including Go to folder, Move to, Schedule send, Outbox,
   and plugin lists. Help categories are clickable, and the wheel
   scrolls whichever Help pane is under the pointer.
-- In Settings, click a section or field to focus it. Toggles flip on the first
+- In Settings, click a section or field to focus it. A text row opens for
+  typing on the first click. Toggles flip on the first
   click. Pickers cycle and actions run on a further click. The buttons on the
   Support and About pages (Buy me a coffee, Copy link, Star on GitHub, Support
   Tidemail, Repository, Issues) press on the first click. Account and contact
@@ -68,22 +82,44 @@ act on clicks.
 Turning mouse support on trades away your terminal's native click-drag text
 selection while it's enabled.
 
-- General: browser command, confirm before quitting, desktop notifications, mouse support, and the **Downloads folder** for saved attachments, logs and plugin reports (`download_dir` in `config.toml`)
-- Display: theme (built-in, or a [custom theme](Themes#your-own-themes) from `~/.config/tidemail/themes/`), icons, support reminder, tag style and colors, message tags (header row, tag names and colors), Needs You and Waiting on Them sidebar rows, date format, mark-read behavior, focus line, show sender, unread-first ordering, actionable links, reading width, density, and show email headers
+- Display: theme, icons, support reminder, tag style and colors, message tags (header row, tag names and colors), Needs You and Waiting on Them sidebar rows, date format, mark-read behavior, focus line, show sender, unread-first ordering, actionable links, reading width, browser command, density, show email headers, desktop notifications, mouse support, and quit confirmation. On Linux, a notification for new mail includes **Mark Read**, **Delete**, and **Read** actions. Mark Read and Delete cover every message when more than one arrives at once; Delete uses the normal six-second undo window. Read opens the first unread message in TideMail. Dismiss the notification to ignore it.
+
+  The Read button or clicking the notification body opens the first unread notified message in the reader,
+  clears search and unread-only filters, and follows **Mark read on open**. On
+  Hyprland, TideMail also brings its terminal window forward, including from
+  another workspace. Window activation requires a local terminal window that
+  TideMail can identify at startup; other desktops still load the message but may
+  require you to switch to TideMail yourself. If a composer or dialog is open, it
+  stays intact and the message opens after you close it. If the message has moved,
+  TideMail opens its current folder; if it is gone, TideMail reports that it is no
+  longer available.
+
+  The notification closes by itself once you've dealt with its mail: read it,
+  delete it, archive it, or move it to another folder, in TideMail or in another
+  mail client (picked up on the next sync). A notification for several messages
+  stays until all of them are handled; its Mark Read and Delete then cover only
+  the ones still unread. Delete, archive, and move close the notification when
+  they're sent to the server, after the undo window. This needs the actionable
+  notifications above; the plain `notify-send` fallback can't be closed.
+
 - Editor: compose keys, vim keys, advanced regex search, spell check and its language, send delay, and maximum delivery attempts
 - CLI: quit after send or draft, skip the review step, and the default signature for the interactive `tidemail cli` wizard
-- Accounts: connection details, From address, signature, color, and sync interval.
+- Accounts: connection details, From address, aliases and identities, signature, color, and sync interval.
   An account's color accents its own mailbox pane (unread text, the focused
   header, and the border) when that mailbox is selected directly, and tints
   each of its messages in mixed views — Unified Inbox, Needs You, Waiting on
   Them, and Snoozed — so you can still tell accounts apart at a glance when
-  browsing across all of them.
-- Updates: check, install, restart, or copy a manual install command
+  browsing across all of them. (The folder a message comes from is shown on
+  its row when it is not the Inbox; see "Include in Unified Inbox".)
+- Updates: check, install, restart, or copy a manual install command. On a
+  packaged install, the package manager owns updates, so this page names the
+  package manager and shows its update command instead.
 - Changelog: read the release notes bundled with your installed version, newest first, offline. Scroll with `j`/`k` or the arrow keys, page with `PgUp`/`PgDn`, and jump with `g`/`G` (or `Home`/`End`); `Esc` or `←` returns to the sections list
-- AI: OpenAI, Claude, Gemini, or Ollama summary settings. Claude offers `claude-haiku-5-5` (the default: fast and cheap, plenty for summaries and grammar), `claude-sonnet-5-5`, and `claude-opus-5-5`; **Test connection** checks the key against the model you picked, and a failed grammar check names the provider's reason in the compose footer
-- Filters: your filters at a glance, the **Run filters on new mail** switch (`filters_enabled`), and buttons to open **Manage filters**, build a filter by hand, or describe one in English; and **Retention**, which moves old mail out of a folder on a schedule, with its own **Run retention policies** switch (`retention_enabled`); see [Filters](Reading-and-organizing-mail#filters) and [Retention](Reading-and-organizing-mail#retention)
+- AI: OpenAI, Claude, Gemini, **Local server**, or **OpenAI-compatible** summary settings. Claude offers `claude-haiku-5-5` (the default: fast and cheap, plenty for summaries and grammar), `claude-sonnet-5-5`, and `claude-opus-5-5`; **Local server** is a model running on your own machine: Ollama, or any server with the OpenAI-compatible API such as llama.cpp's `llama-server` or LM Studio. TideMail asks the server at **Server URL** which models it has and lists them in **Model** (`←`/`→` or space to pick), choosing the one that is loaded if you have not picked one. With the default URL it looks on ports 11434 (Ollama), 8080 (llama.cpp) and 1234 (LM Studio) and fills in the one that answers. If no server answers, or it has no models, **Model** is a text field and you can type a name; a model set as `ollama_model` in `config.toml` is always kept. In `config.toml` the provider is still `ollama`, with `ollama_url` and `ollama_model`; **Test connection** checks the key against the model you picked, and a failed grammar check names the provider's reason in the compose footer
+- **OpenAI-compatible** connects to any server with the OpenAI Chat Completions API at a base URL you give: [OpenRouter](https://openrouter.ai), 9Router, LiteLLM, vLLM, LM Studio, llama.cpp, or a company AI gateway. **Preset** fills in the address of a known one (**Custom** keeps your own). **Base URL** usually ends in `/v1`; an address with no path gets `/v1`. A remote server must use `https://`; plain `http://` is allowed only for a server on this computer (`localhost`, `127.0.0.1`), so a key and your mail never cross the network unencrypted. **API key** is optional, since local servers usually want none, and is sent as a `Bearer` token. **Model** is the name the server uses, such as `openai/gpt-4o-mini` on OpenRouter. **Test connection** checks the address, the key and the model; when the model is empty or not on the server it names some of the server's models. In `config.toml` the provider is `openai-compatible`, with `compatible_url` and `compatible_model`; the key goes to the keychain (see [Passwords and API keys](https://github.com/allisonhere/tidemail/wiki/Accounts-and-authentication))
+- Filters: your filters at a glance, the **Run filters on new mail** switch, and buttons to open **Manage filters**, build a filter by hand, or describe one in English (see [Filters](https://github.com/allisonhere/tidemail/wiki/Reading-and-organizing-mail#filters)); and **Retention**, which moves old mail out of a folder on a schedule, with its own **Run retention policies** switch (see [Retention](https://github.com/allisonhere/tidemail/wiki/Reading-and-organizing-mail#retention))
 - Advanced: logs and feed max body size
-- Support: an animated neon café scene with a midnight blue and violet backdrop, cyan buttons, and pink and lilac lights (swaying string lights, a steaming mug, Pac-Man chasing a coffee cup). After one lap, he catches the coffee near the center of the counter in a slow, expanding neon explosion whose dots fade to white, hops upward, and falls into smaller gravity-driven bounces until he settles. A broom sweeps him off the right edge, then the chase restarts. Choose the Buy me a coffee or Copy link button with Up/Down and press Enter; Ctrl+C also copies the link, and Esc returns to Settings sections. Beside them (under them in a narrow pane), **Star on GitHub** opens the repository for people who are not able to sponsor: a star is free and helps other people find TideMail
+- Support: an animated neon café scene with a midnight blue and violet backdrop, cyan buttons, and pink and lilac lights (swaying string lights, a steaming mug, Pac-Man chasing a coffee cup). On the first pass, he catches the coffee near the center of the counter in a slow, expanding neon explosion whose dots fade to white, hops upward, and falls into smaller gravity-driven bounces until he settles. A broom sweeps him off the right edge and the counter stays empty until you reopen the page. Choose the Buy me a coffee or Copy link button with Up/Down and press Enter; Ctrl+C also copies the link, and Esc returns to Settings sections. Beside them (under them in a narrow pane), **Star on GitHub** opens the repository for people who are not able to sponsor: a star is free and helps other people find TideMail
 - About: Support Tidemail, repository, and issue links, shown over an animated night-sea scene (stars, moon, a self-drawing TIDEMAIL wordmark, and rolling waves). The animation settles after about 40 seconds
 - Plain (VT52) themes keep the original static About and Support pages instead of the animated scenes
 
@@ -93,34 +129,7 @@ in the status line so it can still be copied. Tidemail does not show donation
 prompts during normal email use. A Pac-Man and coffee cup circle the page's
 white dotted border only while Support is open.
 
-## Notifications on Linux
-
-On Linux, a notification for new mail includes **Mark Read**, **Delete**, and **Read** actions. Mark Read and Delete cover every message when more than one arrives at once; Delete uses the normal six-second undo window. Read opens the first message in TideMail. Dismiss the notification to ignore it.
-
-The Read button or clicking the notification body opens the first notified message in the reader,
-clears search and unread-only filters, and follows **Mark read on open**. On
-Hyprland, TideMail also brings its terminal window forward, including from
-another workspace. Window activation requires a local terminal window that
-TideMail can identify at startup; other desktops still load the message but may
-require you to switch to TideMail yourself. If a composer or dialog is open, it
-stays intact and the message opens after you close it. If the message has moved,
-TideMail opens its current folder; if it is gone, TideMail reports that it is no
-longer available.
-
-## Logs
-
-**Settings → Advanced → View Logs** shows the status log full-screen, scrollable with
-`j`/`k` or the arrow keys. Press `c` to copy the whole log to the clipboard, or `s` to save it
-to a file — both in chronological order (oldest first), the opposite of the pane's newest-first
-display, and errors are marked with a leading `!` so they are easy to find. `s` opens the same
-folder browser attachments save to, starting in your downloads folder (see **Downloads folder**
-in Settings → General), so you can navigate to or select any folder; the file is
-`tidemail-logs-<timestamp>.txt` and never overwrites an existing one. If that folder doesn't
-exist, it saves straight to `tidemail-logs/` inside it instead of opening the browser. This log is the last 100 status-bar messages from this session, not the IMAP/IDLE sync
-diagnostics TideMail keeps on disk in `fetch.log`, next to `config.toml`
-(`~/.config/tidemail/fetch.log`; Windows: `%USERPROFILE%\.config\tidemail\fetch.log`).
-
-### Pending read/unread changes
+## Pending read/unread changes
 
 Read/unread requests show an animated Braille indicator (four frames per
 second; `~` in plain or icon-disabled display) and lock the affected messages
@@ -132,7 +141,12 @@ Messages retain their local read state, unread count, and sorting classification
 until the server confirms. Successful updates are saved locally and the current
 view reloads using its existing ordering, preserving the highlighted message by
 ID where it remains visible. This includes Unread First ordering and Unread Only
-filtering. A conversation's parent can change as its members change read state.
+filtering. The exception is a message marked read by opening it: while it stays
+open in the focused reader it keeps its unread position, and stays listed under
+Unread Only, so the list does not move out from under you. When focus leaves the
+reader or another message opens, it moves to its place among the read messages,
+and the cursor stays on the same row, which is now the next unread message.
+Dialogs opened over the reader, such as a reply, do not end the hold. A conversation's place in the list can change as its members change read state; its parent does not.
 Read reconciliation keeps collapsed selections on their conversation without
 opening it; expanded selections retain their exact email ID. Intentional `x`
 advancement retains its next target through that reconciliation. Passive refreshes
@@ -176,6 +190,42 @@ very short terminal. Full-width plain-text mail reserves its left inset before
 wrapping, preserving the final character on each line. Legacy MIME-encoded
 subjects and address display names are decoded in the message list and reader.
 
+## Message UID safety for integrations
+
+Message UIDs must be greater than zero. The mailcore API rejects UID zero for
+fetching, read/star changes, moving, and deleting, rather than treating it as the
+newest message. Batch operations reject the entire batch if it contains zero.
+Cached body search prefers nonblank plain text and otherwise indexes text
+extracted from HTML. HTML fallback includes link labels, excludes link URLs,
+scripts/styles and document metadata, and fetches no remote resources. Existing
+caches receive a one-time search-index rebuild. CLI `messages read` additionally
+returns `text` and `text_source` (`plain`, `html`, `none`), preserving the
+original `body_text` and `body_html`.
+
+CLI `messages search` also takes quoted phrases and `*` prefixes, which the
+interactive search does not, and `--exact` to match whole words and field values
+only (`#tags` still match by prefix).
+
+CLI `messages read` includes reply headers and attachment names, types, sizes,
+and whether the contents are cached, without the contents; `--headers` adds the
+cached raw header block (up to 64 KiB, possibly absent on older mail).
+`messages thread cache:ID` returns metadata for the same header-based
+conversation the interface builds, across all cached folders, oldest first and
+deduplicated by Message-ID. It requires `messages.metadata` under `--agent`;
+full reads require `messages.read`. `messages list` and `messages search` accept
+`--dedupe`, applied before pagination.
+
+Export a chosen message's attachments with
+`tidemail messages attachments cache:ID --out DIR --agent --json`. This includes
+inline parts and requires the separate `attachments.read` capability, denied by
+default; `messages.read` does not grant it. Cached contents are used when
+present; missing contents come from IMAP without marking mail read or syncing
+the inbox. The IMAP fallback requires a known matching mailbox UIDVALIDITY and
+the configured account; sync in the interface first if needed. Safe basenames
+and numeric suffixes preserve existing files. JSON lists absolute saved paths
+and attachment metadata. Files use mode 0600; a write error may leave earlier
+exports saved. See [CLI reference](https://github.com/allisonhere/tidemail/wiki/CLI-reference#export-attachments).
+
 ---
 
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/guide.md)

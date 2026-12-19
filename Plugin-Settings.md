@@ -140,4 +140,4 @@ sent where. Nothing about settings is specific to it.
 
 ---
 
-[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/settings.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/plugins/settings.md)

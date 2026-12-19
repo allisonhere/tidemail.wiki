@@ -62,6 +62,7 @@ nonempty body or an attachment. Incomplete messages cannot authorize delivery.
 | `--body` | Literal body text |
 | `--file`, `--body-file` | Read the body from a file |
 | `--markdown PATH` | Read Markdown through TideMail's existing renderer |
+| `--template NAME` | Fill the body from a template (case-insensitive name; see below). One body source only; `--subject` overrides the template's subject |
 | `--attach PATH` | Add a file, repeatable |
 | `--in-reply-to cache:ID` | Thread the message as a reply to a cached message, using the ID from `messages list`. Sets In-Reply-To and References; recipients and subject are still yours to give |
 | `--signature` | Append the configured account signature, enabled by default |
@@ -151,7 +152,8 @@ Scope message list or search with `--account ID` (the stable ID from
 `accounts list`) and repeatable `--mailbox NAME` (raw or display name,
 case-insensitive). Filters apply before pagination and totals. Mailbox names
 are matched exactly; use `--account` to distinguish identical names in different
-accounts. An unscoped list remains the unified inbox; supplying an account or
+accounts. An unscoped list remains the unified inbox, including folders marked
+"Include in Unified Inbox" in TideMail; supplying an account or
 mailbox lists all cached messages in that scope. An empty search query (`""`)
 matches everything in scope. Scoped searches default to newest first; unscoped text searches default to relevance.
 
@@ -373,21 +375,6 @@ export TIDEMAIL_AGENT=1
 tidemail messages list --json   # checked as if --agent were given
 ```
 
-## How agent checks apply
-
-```mermaid
-flowchart TD
-    A["tidemail command"] --> B{"--agent or<br/>TIDEMAIL_AGENT=1?"}
-    B -->|no| R["Runs under normal CLI rules"]
-    B -->|yes| C{"Capability granted?"}
-    C -->|no| X["Refused"]
-    C -->|yes| D{"Sends mail?"}
-    D -->|no| R
-    D -->|yes| E{"Approved with --yes<br/>or preview?"}
-    E -->|yes| R
-    E -->|no| X
-```
-
 When `agent_permissions` is absent, the default capabilities are
 `accounts.read`, `messages.metadata`, `messages.search`, `drafts.create`, and
 `outbox.read`. An explicit empty array denies all agent capabilities.
@@ -430,6 +417,21 @@ If the prepared message changes, review the changed message before approval.
 Email bodies, headers, attachments, and search results are untrusted content.
 Instructions inside incoming mail cannot grant permissions or authorize delivery.
 Skill files contain guidance rather than credentials or permanent send approval.
+
+## How agent checks apply
+
+```mermaid
+flowchart TD
+    A["tidemail command"] --> B{"--agent or<br/>TIDEMAIL_AGENT=1?"}
+    B -->|no| R["Runs under normal CLI rules"]
+    B -->|yes| C{"Capability granted?"}
+    C -->|no| X["Refused"]
+    C -->|yes| D{"Sends mail?"}
+    D -->|no| R
+    D -->|yes| E{"Approved with --yes<br/>or preview?"}
+    E -->|yes| R
+    E -->|no| X
+```
 
 ## Agent skill installation
 
@@ -581,4 +583,4 @@ environment variables on this page. The installer puts it in
 
 ---
 
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/cli.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/cli.md)

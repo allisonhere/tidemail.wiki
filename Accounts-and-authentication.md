@@ -1,15 +1,28 @@
 # Accounts and authentication
 
 TideMail stores IMAP and SMTP passwords, AI API keys, and OAuth refresh tokens
-in the system keychain. It uses `secret-tool` on Linux and Keychain on macOS.
-When TideMail starts, it loads any blank password, API key, or refresh token
-from the keychain. Saving Settings moves loaded secrets into the keychain and
-clears them from the config file.
+in the system keychain. It uses `secret-tool` on Linux and the `security`
+command (Keychain) on macOS. When TideMail starts, it loads any blank
+password, API key, or refresh token from the keychain. If the keychain asks you
+to unlock it or to allow the read, TideMail waits up to a minute for your answer
+before its screen appears, and says so in the terminal. Cancel the prompt to
+start without saved passwords. Saving Settings moves
+loaded secrets into the keychain and clears them from the config file.
+With GNOME Keyring, TideMail asks you to unlock it only if it has a secret saved
+there or is about to save one. When you save a password or API key, TideMail waits
+up to a minute for you to unlock the keyring, or to choose a password for a new one.
+If it stays locked, the password is saved in the config file as plain text and
+TideMail says so; save the account again with the keyring unlocked to move it.
+To never use the keychain, start TideMail with
+`TIDEMAIL_DISABLE_KEYRING=1`; secrets are then kept in the config file.
+The key for an **OpenAI-compatible** server is kept per address: a key saved for
+`https://openrouter.ai/api/v1` is only ever sent there, and pointing the provider
+at another server looks up that server's own key instead.
 
 Headless commands, including `tidemail send` and `tidemail outbox process`,
 also save rotated OAuth refresh tokens to the keychain. If a replacement token
-cannot be saved, authentication reports an error. Keep credential storage
-available when running these commands unattended.
+cannot be saved, authentication reports an error instead of continuing silently.
+Keep credential storage available when running these commands unattended.
 
 If `secret-tool` is unavailable on Linux, or `security` can't reach an
 unlocked keychain on macOS, TideMail writes these secrets to
@@ -17,20 +30,6 @@ unlocked keychain on macOS, TideMail writes these secrets to
 or API key longer than about 3,000 bytes can't be handed to `security` and
 stays in that file too. Windows has no keychain support yet, so it always stores these
 secrets in `%USERPROFILE%\.config\tidemail\config.toml`.
-
-## Find server settings
-
-In the account manager (`M`), the email or login is the first form row. For a
-**Custom** account, enter an email address and move to the next row. TideMail
-looks for server settings in DNS SRV records, known MX providers, and the
-domain's HTTPS autoconfig file. Check the result before saving. Press `Ctrl+L`
-to look up again and replace the server settings.
-
-Changing or clearing the address removes settings from its previous lookup.
-Server values you edited yourself stay in the form. See [First run](First-run)
-for the lookup order and the limits on accepted servers.
-
-## Account passwords
 
 - Gmail: Google Account → Security → App passwords (requires 2-Step Verification),
   or sign in with OAuth (below)
@@ -42,6 +41,70 @@ for the lookup order and the limits on accepted servers.
   username and password (basic auth over TLS)
 
 If you expose an app password, revoke it and create a new one.
+
+**Reading passwords from a password manager.** Instead of storing a password,
+an account can name a command that prints it, like msmtp's `passwordeval`. In
+the account form, type the command in the **Password cmd** row under
+**Password**, for example `pass show mail/work`, and leave **Password** empty.
+If SMTP uses a separate password, use the **SMTP Pass cmd** row under
+Advanced. In `config.toml` these are `password_command` and
+`smtp_password_command`:
+
+```toml
+[[account]]
+name = "Work"
+user = "me@example.com"
+password_command = "pass show mail/work"
+smtp_password_command = "pass show mail/work-smtp"   # optional
+```
+
+TideMail runs the command with `sh -c` (`cmd /C` on Windows) and uses the
+first line it prints, so `pass show` works as it is, notes included. Any tool
+with a command line works the same way: `rbw get`, `bw get password`,
+`op read op://Private/Mail/password`, `secret-tool lookup …`, or a script of
+your own.
+
+TideMail asks for each password once per session:
+
+- **When TideMail starts**, it runs the commands before the screen opens, so a
+  terminal pinentry or password prompt works normally. TideMail first says
+  which account the password is for, so you know whose prompt follows.
+- **`tidemail` commands** run a password command only when they connect to
+  the server, for example to send. Commands that read the local cache, such as
+  `tidemail messages` or `tidemail accounts list`, never run it, so an AI agent
+  that reads your mail does not wake your password manager.
+- **The password is kept in memory** for the rest of the session. Connections
+  that start together share one run, so you see one unlock prompt, not one for
+  each connection.
+- **If the server rejects the password**, TideMail forgets it and runs the
+  command again at the next connection. A password you change in your password
+  manager is picked up without a restart.
+- **If the command fails**, for example because you cancelled the unlock
+  prompt, background sync waits 30 seconds before it asks again. Saving or
+  testing the account in the form always runs the command again.
+- **When you save or test the account in the form**, the command runs behind
+  the TideMail screen first. If it fails there, for example because it asks
+  for a passphrase on the terminal, the screen steps aside, the command runs
+  again with the terminal, and the screen comes back. So
+  `openssl enc -d -aes-256-cbc -pbkdf2 -in pass.txt.enc` or
+  `gpg --decrypt pass.txt.gpg` with a terminal pinentry works there too.
+
+The command has two minutes to finish. A command that runs later in the
+session, after a rejected password, has no terminal, because the TideMail
+screen is using it. A command that needs to ask on the terminal fails at once
+then, and the account shows its error: press `M`, open the account and press
+**Test** or save it to enter the passphrase, or restart TideMail. A graphical
+pinentry still works at any time.
+
+The command takes precedence over a saved password. The password it prints is
+never written to the keychain or `config.toml`. If the command fails or prints
+nothing, TideMail does not fall back to an old saved password: the account's
+connection error gives the command's error, and the account cannot connect
+until you fix the command (press `M` and edit the account). A failed SMTP
+password command also does not fall back to the account password. While a
+command is set, the form never shows the password it printed, and the
+**Password** row is not used. Password commands have no effect with OAuth
+sign-in.
 
 **Typing a password in a window of its own (optional).** On the account form,
 press `Alt+P` on the Password row to enter the password in your desktop's
@@ -56,26 +119,6 @@ on 2-Step Verification, generate one at
 [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords),
 then paste it into the password field in the account manager (`M`) and save with
 `Ctrl+S`.
-
-## Separate SMTP user
-
-`smtp_user`, set from the **SMTP User** row under Advanced in the account
-form, overrides `user` for SMTP authentication only — IMAP always logs in as
-`user`. Leave it blank and TideMail reuses `user` for both. This is for the
-rare account where the two differ, such as a Microsoft 365 shared mailbox
-accessed by delegation: IMAP accepts the shared address, but SMTP must
-authenticate as the delegate's own account (`user = "shared@example.com"`,
-`smtp_user = "me@example.com"`), the same split Thunderbird and Outlook expose
-as a separate outgoing-server login.
-
-## Additional From addresses
-
-In **Accounts → Edit → Sending identity**, enter additional From addresses in
-**Email Alias**, separated by commas. Incoming mail for these
-addresses still arrives in the account's normal Inbox.
-Your mail provider must permit sending from each additional address.
-
-See [Writing mail](Writing-mail) for choosing an address in compose.
 
 ## Gmail OAuth sign-in
 
@@ -118,12 +161,6 @@ flow — a short code you approve at `microsoft.com/devicelogin`), register a
 Microsoft 365 work/school tenants often disable IMAP entirely; an admin must run
 `Set-CASMailbox -ImapEnabled $true` for the mailbox.
 
-OAuth accounts require **IMAP TLS** and encrypted SMTP, including localhost.
-For SMTP port 587, enable **SMTP TLS** (STARTTLS); port 465 uses implicit TLS.
-TideMail rejects plaintext OAuth configurations before connecting or refreshing
-credentials, and never sends the OAuth bearer response over an unencrypted SMTP
-connection.
-
 ## On-premises Exchange Server
 
 A self-hosted Exchange server (2016/2019/Subscription Edition) is **not** the
@@ -136,10 +173,10 @@ Outlook provider — it does not authenticate against Microsoft's cloud. Use the
 - Password: your normal mailbox password
 
 On-premises Exchange still accepts basic auth over TLS — Microsoft only removed it
-from Exchange Online. TideMail speaks XOAUTH2 and PLAIN only, so it cannot connect
-to an on-prem server whose admin has disabled basic auth and requires NTLM or
+from Exchange Online. TideMail speaks XOAUTH2, PLAIN and (for SMTP) LOGIN only, so it
+cannot connect to an on-prem server whose admin has disabled basic auth and requires NTLM or
 Kerberos (GSSAPI).
 
 ---
 
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/guide.md)

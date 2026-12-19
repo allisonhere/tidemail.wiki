@@ -229,7 +229,7 @@ sent
 
 | Scope | Covers |
 | --- | --- |
-| `inbox` | every account's inbox |
+| `inbox` | every account's inbox, plus folders marked "Include in Unified Inbox" |
 | `sent` | every Sent folder |
 | `all_cached` | every cached folder, including Trash and Junk |
 | `current_account` | the account selected when the report started |
@@ -371,4 +371,4 @@ real mail. Use `--report-fixture FILE` to supply your own mailbox. See
 
 ---
 
-[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/queries.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/plugins/queries.md)

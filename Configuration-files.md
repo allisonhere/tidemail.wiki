@@ -2,7 +2,8 @@
 
 TideMail stores its config in `~/.config/tidemail/config.toml` and its SQLite
 cache in `~/.local/share/tidemail/mail.db`. Set `XDG_DATA_HOME` to use a
-different cache location. The update checker's own state (when it last
+different cache location. The directory is private to you (`0700`, the database
+`0600`); TideMail tightens an older, world-readable cache when it opens it. The update checker's own state (when it last
 checked, and which version you dismissed) is kept in `mail.db`, not in
 `config.toml`, so a config file under version control doesn't change every time
 TideMail checks for updates.
@@ -11,12 +12,14 @@ Example configuration:
 
 ```toml
 theme = "catppuccin-mocha"
+# Used only when theme = "match-system": follow the desktop light/dark setting.
+theme_light = "catppuccin-latte"
+theme_dark = "catppuccin-mocha"
 default_account = "8f43c9e644384bd5a25a27ff0d9c2701"
 
 [display]
 send_delay_seconds = 5
 send_max_attempts = 3
-compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 
 [[account]]
@@ -34,21 +37,60 @@ password = "app-password"
 from = "Alice <alice@example.com>"
 signature = "Alice\nSent with TideMail"
 sync_minutes = 0  # 0 = push (IDLE), N = poll every N min, -1 = manual only
+
+[[account.identity]]                      # optional, one table per identity
+from = "Alice <alice@side.example>"
+signature = "Alice\nSide Projects"        # blank uses the account's
+signature_html_file = "~/sigs/side.html"  # blank uses the account's
 ```
 
-`from` is the **From address** row in the account form. Give it an address —
+Each `[[account.identity]]` belongs to the `[[account]]` above it and is written
+by the **Identities** list in the account form (see
+[Sending identities](https://github.com/allisonhere/tidemail/wiki/Writing-mail#sending-identities)). An identity whose `from` is not an
+email address is skipped with a warning when TideMail starts, and the account
+form will not save the account until it is fixed.
+
+`smtp_user`, set from the **SMTP User** row under Advanced in the account
+form, overrides `user` for SMTP authentication only — IMAP always logs in as
+`user`. Leave it blank and TideMail reuses `user` for both. This is for the
+rare account where the two differ, such as a Microsoft 365 shared mailbox
+accessed by delegation: IMAP accepts the shared address, but SMTP must
+authenticate as the delegate's own account (`user = "shared@example.com"`,
+`smtp_user = "me@example.com"`), the same split Thunderbird and Outlook expose
+as a separate outgoing-server login.
+
+`smtp_password`, set from the **SMTP Password** row under Advanced, does the
+same for the password: it overrides `password` for SMTP authentication only,
+and a blank one reuses `password`. Use it when your provider issues a separate
+password for sending, such as one app password per protocol, or when the
+submission server authenticates against a different backend. TideMail keeps it
+in the system keychain under its own per-account entry (like `password`), only
+writing it to `config.toml` when no keychain is available. Emptying the row and
+saving removes it from the keychain, and deleting the account removes it too.
+It has no effect with OAuth sign-in. To read the SMTP password from a password
+manager instead, use the **SMTP Pass cmd** row below it
+(`smtp_password_command`); see [Passwords and API keys](https://github.com/allisonhere/tidemail/wiki/Accounts-and-authentication).
+
+`from` is the **From** row in the account form. Give it an address —
 `alice@example.com` or `Alice <alice@example.com>` — or leave it blank to send
 as `user`, which works only when `user` is itself an address. A display name on
 its own is not enough: the account form refuses to save one, because SMTP has
 no address to send from and would only fail once the message was already
 queued.
 
+The compose body is Markdown. It is sent as HTML, with the text you typed as the
+plain-text part. The GitHub-flavored extensions work: pipe tables, `~~strikethrough~~`,
+bare web addresses that become links, and `- [ ]` task lists (shown as checkboxes,
+which some mail programs hide).
+HTML tags you type or quote are not interpreted: they arrive as the text you see.
+
 A standalone `⁂` in the compose body marks where your signature will be inserted
 when sending. New messages, replies, forwards, and email-link compositions include
 it automatically; in replies and forwards it appears before quoted correspondence.
 Move the symbol to change placement, or delete it to send without a signature.
 The actual signature stays out of the editor and uses the sending account selected
-when you send. An empty account signature simply removes the marker.
+when you send, or the identity's signature when you send as an
+[identity](https://github.com/allisonhere/tidemail/wiki/Writing-mail#sending-identities). An empty signature simply removes the marker.
 
 Keep at most one marker, in its own paragraph with blank lines around it. Spaces
 or tabs around it are allowed unless indentation makes it a Markdown code block.
@@ -73,6 +115,24 @@ signature = """
 Alice
 Sent with TideMail"""
 ```
+
+**HTML signature.** Under the signature box, **HTML Signature** takes the path to
+an `.html` file (for example `~/signature.html`; config key
+`signature_html_file`). Type or paste the path, or press `Alt+F` on that row to
+browse: `Enter` opens a folder or chooses a file, `←` goes up, `Esc` goes back.
+The file's contents replace the text signature in the HTML part of the message;
+the text signature remains the plain-text part, so keep both. A fragment is sent
+as written; for a whole HTML document only the contents of `<body>` are used.
+The file must end in `.html` or `.htm`, be under 64 KB, and contain HTML. Because
+its contents go out in every message, TideMail refuses other files (a key or a
+config file chosen by mistake, for instance) and any HTML with `<script>`,
+`<iframe>`, `<object>`, `<embed>` or `<form>`, `on…` event attributes, or
+`javascript:` links. The browser shows the reason and stays open; saving the
+account checks again. The file is read and checked again when you send, so edits
+apply immediately. If it has been moved, deleted, or no longer passes, the send
+is refused with a message rather than going out unsigned. Images must use absolute `https://` URLs;
+local paths and many embedded images do not display for recipients. PGP-encrypted
+messages are unaffected.
 
 `auth_method` is set for you: it becomes `"oauth2"` once you complete a `Ctrl+O`
 sign-in for a Gmail/Outlook account, otherwise `"password"`. The refresh token
@@ -101,59 +161,6 @@ permission problem to fix. If an account's cached folders no longer have a
 matching config block, affected actions stop with a status-line explanation;
 open **Accounts** and re-enter that account's server details.
 
-## Optional account and display keys
-
-```toml
-download_dir = "~/Downloads"   # top level, not inside a table
-
-[display]
-trusted_image_senders = ["news@example.com", "@shop.example"]
-
-[contacts]
-provider = "<plugin id>"       # a plugin with the contacts_read permission
-
-# inside an [[account]] table
-aliases = "Work <mira@work.example>, mira@another.example"  # additional From addresses
-smtp_user = "me@example.com"   # SMTP login, when it differs from user
-signature_html_file = "~/signature.html"
-```
-
-Custom themes and plugin approvals use the same configuration folder:
-
-```toml
-theme = "user/ocean"           # a custom theme: ~/.config/tidemail/themes/ocean.toml
-
-[plugins.my-plugin]
-terminal_consent = "<sha256>"  # written by TideMail when you approve the plugin's terminal program
-```
-
-Theme files live in `~/.config/tidemail/themes/` (see [Themes](Themes#your-own-themes)):
-a `theme` that names a missing or invalid custom theme is kept, not reset, when
-you save other settings. `terminal_consent` is set by TideMail, not by hand: it
-is the fingerprint of the exact program you approved, and it is removed by
-**Revoke terminal access** in the plugin's settings (see [Plugins](Plugins)). Plugins
-themselves are installed under `~/.config/tidemail/plugins/`.
-
-## HTML signature
-
-Under the signature box in the account form, **HTML Signature** takes the path to
-an `.html` file (for example `~/signature.html`; config key
-`signature_html_file`). Type or paste the path, or press `Alt+F` on that row to
-browse: `Enter` opens a folder or chooses a file, `←` goes up, `Esc` goes back.
-The file's contents replace the text signature in the HTML part of the message;
-the text signature remains the plain-text part, so keep both. A fragment is sent
-as written; for a whole HTML document only the contents of `<body>` are used.
-The file must end in `.html` or `.htm`, be under 64 KB, and contain HTML. Because
-its contents go out in every message, TideMail refuses other files (a key or a
-config file chosen by mistake, for instance) and any HTML with `<script>`,
-`<iframe>`, `<object>`, `<embed>` or `<form>`, `on…` event attributes, or
-`javascript:` links. The browser shows the reason and stays open; saving the
-account checks again. The file is read and checked again when you send, so edits
-apply immediately. If it has been moved, deleted, or no longer passes, the send
-is refused with a message rather than going out unsigned. Images must use absolute `https://` URLs;
-local paths and many embedded images do not display for recipients. PGP-encrypted
-messages are unaffected.
-
 ---
 
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/guide.md)

@@ -4,7 +4,7 @@
 |-----|--------|
 | `:` or `Ctrl+P` | Open the command palette. In a Vim compose body, `:` belongs to the editor, so use `Ctrl+P` for the palette. |
 | `m` | Move selected message(s) to folder/label (press `/` in the picker to fuzzy-filter every folder) |
-| `G` | Go to folder: fuzzy-filter all folders and jump to one |
+| `G` | Go to folder: fuzzy-filter all folders and the views above them (Unified Inbox, Needs You, Waiting on Them, Snoozed) and jump to one |
 | `c` | Compose (autosaves to Drafts as you type) |
 | `C` | Contacts manager |
 | `c` in Contacts | Compose to selected contact(s) |
@@ -13,7 +13,9 @@
 | `Shift+J` / `Shift+K` in Accounts | Move the highlighted account down / up the list |
 | `Ctrl+T` in the account form | Test the connection without saving |
 | `Ctrl+L` in the account form | Look up a Custom account's servers from its email domain (DNS SRV, MX, then HTTPS autoconfig) |
-| `s` | Sync current mailbox (Unified Inbox: syncs all inboxes) |
+| `PgDn` / `PgUp` or `Shift+J` / `Shift+K` | Page down / up in the message list and the reading pane. In the message list the cursor moves a screenful; at the last row it loads older mail like `Down`. In the reading pane the page keeps one line of overlap and, with the focus line on, moves the highlight. In Accounts, `Shift+J` / `Shift+K` still reorder instead. |
+| `Ctrl+J` / `Ctrl+K` | With the message list focused and a message open, scroll the reading pane down / up one row. The list cursor, focus, and open message do not change; with nothing open the keys do nothing. Needs a terminal that sends Ctrl+J as a line feed distinct from `Enter` (kitty, tmux, and most others do). |
+| `s` | Sync current mailbox (Unified Inbox: syncs all inboxes and included folders) |
 | `Enter` on a conversation parent | Expand/collapse; `Right` / `l` or `Tab` opens its email in the reader |
 | `Enter` on a child or single message | Focus the reader |
 | `Enter` on a folder | Fetch that folder now; on a folder with subfolders, collapse or expand it |
@@ -23,7 +25,7 @@
 | `Shift+K` / `Shift+J` on a folder | Walk the folder up / down the tree: reorder, move into an open parent, or out of its parent |
 | `←` / `→` on a folder | Collapse or go to parent / expand |
 | `F` | Sync all mailboxes (asks first when there are more than 10 folders) |
-| `Enter` in Drafts | Reopen selected draft in compose |
+| `Enter` or `c` in Drafts | Reopen the selected draft in compose (from the list or the preview pane); `→`/`Tab` only preview it |
 | `d` in Drafts | Delete selected draft |
 | `r` | Reply to the selected or open message |
 | `Ctrl+R` | Reply all to the selected or open message |
@@ -33,16 +35,12 @@
 | `x` | Collapsed: toggle conversation; expanded/single: toggle email. Mark-read advances; explicit selections toggle individually without advancing |
 | `*` | Toggle star (IMAP `\Flagged`) on selected message(s); syncs to the server |
 | `a` | Archive selected message |
-| `d` | Delete selected message |
+| `d` | Delete selected message (moves it to Trash when the account has one) |
+| `Alt+D` | Delete selected message(s) forever, skipping Trash (asks first; only `y` confirms) |
 | `Space` | Multi-select messages; auto-advances and keeps the cursor visible (then `d`/`a`/`m`/`x` for bulk actions) |
 | `A` | Select all messages in current view |
 | `R` | Mark selected mailbox/account read |
-| `/` | Search cached messages |
-| `Ctrl+G` in message search | Search the mail servers for the current query |
-| `#` / `!` while typing a search or a filter description | `#` opens the tag list (search and filter boxes), `!` the folder list (filter box); `↑`/`↓` choose, `Tab` or `Enter` insert, `Esc` closes the list |
-| `n`, `e`, `E`, `d` `d` in Manage filters | New rule (build by hand or describe it); edit the selected rule in the form; reword it with the AI; delete it (a second `d` confirms, any other key cancels) |
-| `Tab`, `↑`/`↓`, `←`/`→`, `Ctrl+D`, `Ctrl+S` in the filter form | Next cell, next row, change a choice, remove a condition, go to review |
-| `Tab` in Manage filters | Switch between Filters and Retention. In Retention: `n` new, `e` edit, `p` preview or run now, `Space` on/off, `l` history, `d` `d` delete |
+| `/` | Search messages |
 | `Shift+Left` / `Shift+Right` | Resize the accounts pane |
 | `Shift+Up` / `Shift+Down` | Resize the messages/content split |
 | `u` | Toggle unread-only view |
@@ -50,6 +48,11 @@
 | `X` | In Needs You: dismiss the message; in Waiting on Them: stop waiting (mail and tags untouched) |
 | `Z` | Snooze from Needs You / Waiting on Them (local only); in Snoozed: unsnooze |
 | `Ctrl+Z` | Cancel a send still in its delay; in Needs You or Waiting on Them, undo the latest dismiss or stop; otherwise undo the latest pending delete, archive, or move |
+| `Ctrl+G` in message search | Search the mail servers for the current query |
+| `#` / `!` while typing a search or a filter description | `#` opens the tag list (search and filter boxes), `!` the folder list (filter box); `↑`/`↓` choose, `Tab` or `Enter` insert, `Esc` closes the list. In a filter description, a new `#name` offers **+ create tag** |
+| `n`, `e`, `E`, `d` `d` in Manage filters | New rule (build by hand or describe it); edit the selected rule in the form; reword it with the AI; delete it (a second `d` confirms, any other key cancels) |
+| `Tab`, `↑`/`↓`, `←`/`→`, `Ctrl+D`, `Ctrl+S` in the filter form | Next cell, next row, change a choice, remove a condition, go to review |
+| `Tab` in Manage filters | Switch between Filters and Retention. In Retention: `n` new, `e` edit, `p` preview or run now, `Space` on/off, `l` history, `d` `d` delete |
 | `O` | Open the Outbox |
 | `o` or `Enter` | Open an explicitly selected LINKS entry or a visible link deliberately focused with the keyboard |
 | `Ctrl+U` | Unsubscribe from the mailing list for the open message |
@@ -68,14 +71,6 @@
 | `T` | Theme picker |
 | `Alt+F` in compose | Attach a file (opens the file picker) |
 | `Ctrl+R` in compose | Remove the last attachment |
-| `PgDn` / `PgUp` or `Shift+J` / `Shift+K` | Page down / up in the message list and reading pane |
-| `I` in the content pane | Always load remote images from this sender; press again to stop |
-| `Ctrl+C` / `y` in the content pane | Copy a mouse selection |
-| `↑` / `↓`, `Tab`, `Ctrl+D` while typing a search | Browse, complete from, or forget search history |
-| `Ctrl+T` in To, Cc or Bcc | Look up the recipient with a contacts plugin |
-| `Enter` / `o` in the plugin list | `Enter` runs the plugin's default (a report, a screen or a terminal program); `o` chooses another when it offers more than one |
-| `Tab`, `/`, `[` `]` on a plugin screen | Move between the screen and its action bar; filter a long list; previous / next page. `Esc` closes the screen |
-| `a` in a theme preview | Apply the previewed theme after you confirm (saved themes only); `Esc` goes back |
 | `Ctrl+D` | Save attachments to folder |
 | `Alt+O` | Open one attachment with the default application (risky types ask first; encrypted mail is refused) |
 | `Ctrl+G` | AI grammar & spell check (compose). The preview fits the screen and scrolls with `↑`/`↓`, `PgUp`/`PgDn`, and `Home`/`End`; `y` accepts, `n` or `Esc` cancels |
@@ -85,9 +80,9 @@
 | `D` | Decrypt and verify the open PGP message (needs a PGP plugin) |
 | `Alt+S` / `Alt+E` in compose | Sign / encrypt the message with PGP (needs a PGP plugin); `F8` / `F9` also work if your terminal or desktop doesn't claim them |
 | Standard compose editor | Selection, system clipboard, undo/redo, word movement, and Home/End |
-| Spell check in compose | Off by default. Turn on **Settings → Editor → Spell check in compose (F7)** to underline misspelled words in the body as you type (the word you are still typing is left alone until you move on). Press `F7` to step through them: `Enter` replaces with the highlighted suggestion (or press `1`–`5`), `←`/`→` choose another, `s` skips, `i` ignores the word until you restart, `a` adds it to your personal dictionary (kept in TideMail's database), and `Esc` closes. To see, add, or remove those words later, open **Settings → Editor → Personal dictionary** (`a` adds, `d` removes, `Esc` goes back); changes apply right away. The language is **Settings → Editor → Spell check language**: English (US and GB spellings) or Español. It works offline and never sends text anywhere. It ignores URLs, email addresses, numbers, ALL-CAPS words and quoted or forwarded text, and it accepts the names, addresses and domains of people in your mail, so correspondents are not flagged. Suggestions put the likeliest fix first: swapped or doubled letters, neighbouring-key slips and sound-alikes are weighed, favouring everyday words. `Ctrl+G` still runs the AI grammar check |
+| Spell check in compose | Off by default. Turn on **Settings → Editor → Spell check in compose (F7)** to underline misspelled words in the body as you type (the word you are still typing is left alone until you move on). Press `F7` to step through them: `Enter` replaces with the highlighted suggestion (or press `1`–`5`), `←`/`→` choose another, `s` skips, `i` ignores the word until you restart, `a` adds it to your personal dictionary (kept in TideMail's database), and `Esc` closes. To see, add, or remove those words later, open **Settings → Editor → Personal dictionary** (`a` adds, `d` removes, `Esc` goes back); changes apply right away. The language is **Settings → Editor → Spell check language**: English (US and GB spellings), Español or Français. French accepts elided forms such as `l'ami`, `qu'il` and `jusqu'à` when the word after the apostrophe is right, and corrects a typo in it while keeping the prefix. It works offline and never sends text anywhere. It ignores URLs, email addresses, numbers, ALL-CAPS words and quoted or forwarded text, and it accepts the names, addresses and domains of people in your mail, so correspondents are not flagged. Suggestions put the likeliest fix first: swapped or doubled letters, neighbouring-key slips and sound-alikes are weighed, favouring everyday words. `Ctrl+G` still runs the AI grammar check |
 | Vim keys in compose | Enable in Settings → Editor. `:w`/`:wq` send; `:q` or double `Esc` cancels |
-| `?` | Help |
+| `?` | Help. `/` searches it by meaning: plain words, word order, synonyms and small typing errors are fine |
 | `q` | Quit |
 
 ## PGP encryption and signing
@@ -130,7 +125,9 @@ footer's state line; turning encryption on adds a reminder that the subject is
 not encrypted. The `⌥S Sign` and `⌥E Encrypt` toggles at the right of that line
 show `●` when on and `○` when off, and stay visible beside long messages. If you see no message, the
 key never reached TideMail; use the palette instead. They start off for new
-messages and are restored when you reopen a saved draft. When you press send, the plugin signs or encrypts first (your
+messages and are restored when you reopen a saved draft. A reply or reply all to an
+encrypted message starts with Encrypt on, and the footer says
+`PGP encrypt: on, the original was encrypted`; `Alt+E` turns it off for that reply. When you press send, the plugin signs or encrypts first (your
 passphrase prompt may appear then), and only then is the message queued, so
 the Outbox, retries and the copy in your Sent folder all hold the protected
 form. **If anything goes wrong, nothing is sent**: a recipient you have no key
@@ -138,6 +135,25 @@ for, a cancelled passphrase prompt or a plugin error stops the send with the
 reason, and compose stays open. TideMail never falls back to sending the
 message unprotected. Encrypted messages are also encrypted to you, so you can
 read your own Sent copy. Editing a queued message brings its toggles back.
+
+**Before you send encrypted mail.** Encryption needs three things on your
+computer; if one is missing, nothing is sent and the status line says which:
+
+1. **A public key for every recipient** (To, Cc and Bcc) in your GnuPG keyring.
+   Check with `gpg --list-keys ADDRESS`. Fetch a missing one with
+   `gpg --locate-keys ADDRESS` (it tries the recipient's domain and key
+   servers), or import a key they sent you with `gpg --import FILE.asc`. If
+   there is no key, `Alt+E` turns encryption off for that message. TideMail
+   shows `Not sent: no PGP key for ADDRESS`.
+2. **Your own key, under the address you send from.** A key only matches the
+   addresses on it. To use another address of yours, add it:
+   `gpg --quick-add-uid KEYID "Your Name <address>"` (this asks for your
+   passphrase), then re-publish your public key if you shared it.
+3. **A graphical pinentry** to ask for your passphrase (GNOME, KDE and
+   Omarchy ship one; GnuPG picks it, TideMail does not). If a prompt looks
+   broken, check `pinentry-program` in `~/.gnupg/gpg-agent.conf`, then run
+   `gpgconf --reload gpg-agent`. `gpg-agent` remembers your passphrase for a
+   few minutes, so you are not asked on every message.
 
 Things to know:
 
@@ -150,8 +166,9 @@ Things to know:
   to keep private.
 - While you compose, and while a message waits in the Outbox, TideMail's local
   database keeps the plain text of your draft (it is deleted once the message
-  is sent). Only your own computer holds it; drafts are not uploaded to the
-  server.
+  is sent). A draft you set to sign or encrypt stays only on your own computer:
+  it is never uploaded to the server's Drafts folder, whatever the draft sync
+  setting says.
 - `tidemail send` on the command line does not sign or encrypt.
 - Your passphrase prompt comes from GnuPG's pinentry, which must be graphical
   or served by an agent that has your passphrase cached; a terminal pinentry
@@ -162,4 +179,4 @@ Things to know:
 
 ---
 
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/guide.md)

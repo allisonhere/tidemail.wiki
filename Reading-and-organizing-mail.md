@@ -2,10 +2,25 @@
 
 Use the three panes to choose an account or folder, select a message, and read
 its contents. Press `Tab` or `Shift+Tab` to move between panes.
+The selected row flashes briefly in the pane you move to; a pane with no selected
+row flashes its title instead.
 
 ![An HTML newsletter in TideMail with its LINKS list visible](https://raw.githubusercontent.com/wiki/allisonhere/tidemail/images/reading-links.png)
 
 *The reader displays the message alongside a LINKS list showing each link’s destination domain. This example uses fictional newsletter content.*
+
+A message with a file attachment shows `@` next to its star in the message
+list (a paperclip when you use a Nerd Font tag style, **Tag icons** or round
+tag ends). Images embedded in the message body and signature files don't
+count. A collapsed conversation shows the mark when any of its messages has an
+attachment.
+
+A read message you have replied to shows `↪` where read mail shows its dot
+(`r` when icons are off).
+When a reply is sent, TideMail marks the original as answered on the server,
+in every folder it is in, so other mail clients see it too, and messages you
+answered from another client show it here after the next sync. An unread
+message keeps its unread marker even if it has been answered.
 
 In the message list, press `Space` to select several messages. You can then
 archive them with `a`, delete them with `d`, move them with `m`, or mark them as
@@ -26,6 +41,16 @@ servers for the current query** from the command palette after pressing Enter.
 `Ctrl+G` searches servers only while message search is open (in Compose it runs
 the grammar check).
 
+```mermaid
+flowchart LR
+    A["Press / and type"] --> B["Cached search<br/>all accounts and folders<br/>matches as you type"]
+    B -->|Ctrl+G| C["Server search<br/>known folders, not Drafts"]
+    C --> D["Download up to 25 newest<br/>matches per folder, unread state kept"]
+    D --> E["Server matches shown"]
+    C -->|no folder searchable| F["Cached results<br/>with an error"]
+    E -->|edit the query| B
+```
+
 TideMail sends the query as text to each configured account's known mail folders,
 skipping Drafts. Server matching depends on the provider and treats local
 operators like `#tags` and `from:` as text, so plain words work best. It
@@ -38,28 +63,6 @@ results. Each folder has 20 seconds to answer and the whole search has two
 minutes. If no folder can be searched, the cached results come back with an error.
 Editing the query resumes cached search. Esc exits and cancels an in-progress
 search.
-
-### How the two searches differ
-
-```mermaid
-flowchart LR
-    A["Press / and type"] --> B["Cached search<br/>all accounts and folders<br/>matches as you type"]
-    B -->|Ctrl+G| C["Server search<br/>known folders, not Drafts"]
-    C --> D["Download up to 25 newest<br/>matches per folder, unread state kept"]
-    D --> E["Server matches shown"]
-    C -->|no folder searchable| F["Cached results<br/>with an error"]
-    E -->|edit the query| B
-```
-
-Type `#` and a tag name to search by the tags shown on message rows:
-`#github`, `#billing`, or any other category, and `#reply`, `#urgent`, or
-`#important`. Tags match as you type (`#git` already finds `#github`), several
-tags must all match, and they combine with words: `invoice #billing` finds
-billing mail mentioning an invoice. Mail tags also match their IMAP keyword or
-local name: `#$label4` or `#"To Do"`. Quote names containing spaces or punctuation.
-Typing `#` opens a list of the tags you can use, each in its own color: keep typing
-to narrow it, `↑`/`↓` choose, `Tab` or `Enter` insert the tag, and `Esc` closes the
-list. Your corrections count, so a recategorized message is found under its new tag.
 
 Limit a word to one header with an operator: `from:`, `to:`, `cc:`, or
 `subject:`. `to:work@example.com` finds mail addressed to that address in either
@@ -82,6 +85,15 @@ pressing `Enter`. `Ctrl+D` forgets the highlighted entry. Typing closes the list
 and shows live results again. Run **Clear search history** from the command
 palette to forget everything. Escaping out of a search does not remember it.
 
+Type `#` and a tag name to search by the tags shown on message rows:
+`#github`, `#billing`, or any other category, and `#reply`, `#urgent`, or
+`#important`. Tags match as you type (`#git` already finds `#github`), several
+tags must all match, and they combine with words: `invoice #billing` finds
+billing mail mentioning an invoice. Mail tags also match their IMAP keyword or
+local name: `#$label4` or `#"To Do"`. Quote names containing spaces or punctuation.
+Typing `#` opens a list of the tags you can use, each in its own color: keep typing
+to narrow it, `↑`/`↓` choose, `Tab` or `Enter` insert the tag, and `Esc` closes the
+list. Your corrections count, so a recategorized message is found under its new tag.
 In the content pane, `Ctrl+E` shows the full headers and authentication results. `Ctrl+O` shows the message's
 complete source exactly as the server stores it, fetched fresh and without
 marking the message read; press `c` there to copy all of it to the clipboard.
@@ -89,20 +101,14 @@ It also works from the message list and the command palette ("View message
 source"). `Ctrl+U` opens the mailing list's
 unsubscribe option when the message provides one.
 
-After your computer wakes from suspend, TideMail notices the gap, reconnects the
-push connections, and syncs every automatic account right away, so you do not
-have to press `s`.
-
-## Paging
-
-Press `PgDn` / `PgUp` or `Shift+J` / `Shift+K` to page through the message list and the reading pane. In the message list the cursor moves a screenful; at the last row it loads older mail like `Down`. In the reading pane the page keeps one line of overlap.
-
 ## Expandable conversations
 
 Press `g` to toggle conversation grouping (also in Settings → Display).
-Conversations start collapsed with `▸`; `Enter` on their parent expands or
+Conversations start collapsed with `▸`, or open if you turn on **Settings → Display →
+Conversations start open** (`conversations_open = true` in `[display]`); `Enter` on their parent expands or
 collapses them with `▾`, keeping focus in the message list. The chevron uses the
-existing spacer immediately before the sender; the read/unread indicator and
+existing spacer immediately before the sender, and a speech-bubble icon before the
+sender's name marks the row when icons are on and your tag style uses a Nerd Font; the read/unread indicator and
 sender/subject columns stay fixed. Several conversations can stay open. Children
 have muted `├─` / `└─` connectors at the parent's sender and subject column starts,
 indenting only the child text. With the sender hidden, the chevron precedes the
@@ -116,17 +122,45 @@ including a parent. Reader `Enter` still opens the selected or focused link;
 `Esc` clears text selection first, then returns to the list. Double-click has
 the same behavior as `Enter` on each row.
 
-Parents follow the active message ordering: with Unread First, unread messages
-precede read messages, newest first within each group. Starred First retains
+A conversation's parent is always its oldest message, and its children follow
+oldest to newest, whatever the list ordering, Unread First, Starred First or
+read state. Turn on **Settings → Display → Newest message is the parent**
+(`conversation_newest_parent = true` in `[display]`) to reverse that: the parent
+is the newest message and the children run newest to oldest. Either way the
+setting never moves a conversation in the list. Those only decide where the whole conversation sits in the list:
+the conversation is placed by the message that ranks first (with Unread First,
+an unread message ranks before read ones, newest first within each group). A
+message marked read when you open it keeps its place until you leave the reader
+(see Pending read/unread changes). Starred First retains
 its priority; Needs You, Waiting on Them, and Snoozed retain their view ordering.
 Selection follows the email's database identity across sorting and refreshes.
 If a selected parent becomes a child, its conversation opens to keep it visible.
-Expansion lasts through refreshes in the same view; changing folders, searches,
+What you open or close lasts through refreshes in the same view; changing folders, searches,
 or disabling grouping resets it.
 
-Delete, archive, move, star, tags, and `Space` selection affect only the selected
-email, including a parent. Removing a parent promotes the next-ranked surviving
-email. Explicit multi-selection still acts on the selected emails.
+In the message list, `d` on a collapsed conversation asks whether to delete the
+entire conversation, with the number of emails and who they are from. `y` or `Enter`
+deletes them all, `o` only the first one (the email the list previews), and `Esc`
+cancels. `a` archives them all without asking. Either way the line goes away, the
+status bar counts the emails (`delete pending 3`), and `Ctrl+Z` brings them all back. To remove a single email,
+expand the conversation first, or press `d` while reading that email. In Unread Only
+mode, read messages that are hidden stay. Removing a parent of an expanded
+conversation promotes the next-oldest surviving email.
+
+Move, delete forever, star, tags, and `Space` selection affect only the selected
+email, including a parent. Explicit multi-selection acts on the selected emails;
+`d` and `a` take in the whole conversation for each selected collapsed line.
+
+The same email can reach two of your accounts, for example when Gmail collects
+mail from another address you also added to TideMail. In the Unified Inbox and
+Needs You, `d` and `a` act on every copy in the list, so the email leaves it in
+one press: each copy goes to its own account's Trash or Archive, the status bar
+counts them (`delete pending 2`), and `Ctrl+Z` restores them all. Copies are
+recognized by the same Message-ID, sender and subject, so replies are untouched
+and mail sent without a Message-ID is handled one copy at a time. In a single
+folder or in search results, and for move and delete forever, only the selected
+email is affected.
+
 When collapsed, a conversation shows unread if any member is unread. Pressing
 `x` marks every member read if any is unread; if all are read, it marks every
 member unread. The conversation stays collapsed. When expanded, both parent and
@@ -139,7 +173,7 @@ follows. Marking a collapsed conversation read advances to the next visible
 conversation. At the end of the list, selection stays in place. The next target
 is chosen before read-state sorting changes, and confirmation or reloads do not
 undo the move. Marking read mail unread does not advance. Without advancement,
-a collapsed read action follows its conversation's new parent while keeping it
+a collapsed read action follows its conversation while keeping it
 closed; expanded selection follows the exact email ID. With explicit selection,
 `x` toggles each selected email individually without advancing.
 
@@ -183,7 +217,7 @@ Under **Settings → Display → Tag names and colors**, use `←`/`→` to choo
 account, `↑`/`↓` to choose a discovered tag, `e` to rename its local label, `c` to
 choose its color, or `r` to use the theme color. These changes affect only
 TideMail, not Thunderbird's settings or server assignments. There is no keyword
-entry form.
+entry form; to make a new tag, use **Add tag** in a [filter](#filters).
 
 **Settings → Display → Tag style → Tag icons** shows colored tag-shaped glyphs
 in message rows. This requires a Nerd Font with the Font Awesome tag glyph
@@ -250,67 +284,20 @@ that names a different site than the link goes to (for example "paypal.com" over
 link to another domain) is marked with `!`.
 
 Button-style links in HTML bodies, such as `[Confirm your email]`, are terminal
-hyperlinks (OSC 8), like URLs in plain-text bodies, so a terminal that supports
-them can open the destination with its own Ctrl+click. A button points at the same
+hyperlinks (OSC 8), like URLs written out in plain-text and HTML bodies, so a
+terminal that supports them can open the destination with its own Ctrl+click. A
+URL too long for the reading pane wraps onto several lines, and every piece of
+it links to the whole address; with the focus line on any piece, `o` opens the
+whole address too. Newsletter calls to action
+count as buttons too: a text link that ends in an arrow, such as `[Read the story →]`,
+and a link that fills a coloured table cell, such as `[Read the full story →]`.
+Headline links and ordinary links inside sentences stay plain text. A button points at the same
 destination as its LINKS entry; a label that wraps onto a second line is linked on both. Text that merely looks like a button, such as `[Open]` typed in a sentence, is never linked. TideMail itself still never opens a link from a body click, and
 the plain UI and `filter_links` emit no body hyperlinks.
 
-Mouse-driven text selection and copying in the reading pane is available with
-Focus Line either enabled or disabled. With Mouse support on, left-drag over text
-and press **Ctrl+C** (or `y`) to copy it, preserving displayed line breaks. Release keeps
-the highlight; another click clears it. Drag above or below the reader to
-autoscroll and extend the selection. Keyboard navigation clears the mouse
-selection. Clicking or dragging hyperlinks never opens them.
-
-## Attachments
-
-Attachment filenames encoded as MIME words are decoded for display, including
-names in older cached mail. Saving attachments with `Ctrl+D` keeps Chinese and
-other Unicode letters, digits, and combining marks. Only the last part of a name
-that contains a path is used, and leading dots are removed so an attachment
-cannot create a hidden file. Long filenames are shortened at a valid UTF-8
-boundary, retaining short extensions.
-
-`Ctrl+D` opens a folder browser for the open message's attachments, starting in your
-downloads folder: the one set in **Settings → General → Downloads folder**,
-otherwise `XDG_DOWNLOAD_DIR` (the environment variable, or the line in
-`~/.config/user-dirs.dirs` that desktops keep it in), otherwise `~/Downloads`. Browse to
-any folder and choose **✓ select this folder**. In the setting, a leading `~` and
-`$VARIABLES` are expanded and a relative path is taken from your home directory; leave it
-blank to follow the system folder. If the browser can't open the folder, for example
-because it doesn't exist yet, attachments save to `tidemail-attachments/` inside it,
-creating it. Saved logs and plugin reports use the same downloads folder.
-
-**Opening one attachment.** `Alt+O` (or **Open attachment…** in the command palette)
-opens one attachment of the open message with your system's default application,
-without choosing a folder: with several attachments you pick one, with one it goes
-straight on. TideMail saves a temporary copy in a private folder under your cache
-directory (only you can read it) and deletes it when TideMail closes; copies left
-by a crash are removed at the next start. The default application is the system's
-(`xdg-open`, `open`, or Windows' own), not the browser command from Settings.
-
-Opening a file that arrived by mail is how many attacks start, so TideMail is strict:
-
-- Ordinary documents, images and media (PDF, common image formats, plain text and
-  CSV, `.docx`, `.xlsx`, `.pptx`, OpenDocument files, audio and video) open at once.
-- Everything else **asks first, with a warning**: programs, scripts, installers and
-  shortcuts; Office files that can hold macros (including the older `.doc`, `.xls`
-  and `.ppt`); web pages and SVG; archives; types TideMail does not recognize; and
-  files that look disguised. That covers a program with a document's name (it is
-  recognized by its contents), a name with hidden characters such as a right-to-left
-  override, which the confirmation shows as `\u202E`, and a declared type that says
-  program. Only `y` confirms; `Enter`, `Space`, `Esc` and every other key cancel.
-- **Encrypted mail is never opened this way.** An attachment of a PGP or S/MIME
-  encrypted message, or of a message you decrypted, would be written to disk
-  unprotected, which TideMail does not do. Nothing is staged and the status line
-  says why.
-
-Over SSH or with no graphical session the opener has nowhere to show the file, and
-TideMail says so; save the attachment with `Ctrl+D` instead.
-
 ## Filters
 
-Filters move, archive, mark read, or delete mail as it arrives. They run on your
+Filters move, archive, tag, mark read, or delete mail as it arrives. They run on your
 computer; an AI provider is only ever used to help write them. Find them under
 **Settings → Filters** (the section after AI) or **Manage filters** in the
 command palette.
@@ -332,9 +319,10 @@ go straight to the form.
   **Subject** and **Body** (contains, does not contain, is, starts with, ends
   with), **Attachment** (is present, is absent), or **Tag** (is, is not). Add up
   to eight; `Ctrl+D` removes the focused one.
-- **Then** is the action: move to a folder, mark as read, archive, mark as spam,
-  or delete. A move also asks for the **Folder**, which may be an existing folder
-  or a new one. **Name** is an optional label.
+- **Then** is the action: move to a folder, mark as read, add a tag, archive, mark
+  as spam, or delete. A move also asks for the **Folder** and **Add tag** for the
+  **Tag**; either may be an existing one or a new name. **Name** is an optional
+  label.
 - A tag value and a folder list the matching tags and folders as you type.
 - Under the form the rule is shown in words with how many cached messages in the
   inbox it would match, so you see what it does before it exists. A rule that is
@@ -359,7 +347,21 @@ use: `reply`, `urgent`, `important`, a category, or an IMAP tag such as Work or
 To Do. Write them the way you search: `move #billing mail to Receipts`, or
 `archive anything tagged #"To Do" from newsletters`. The review screen shows each
 one as `tagged "billing"` or `not tagged "billing"`, and a tag that does not
-exist is an error: a rule does not create tags.
+exist is an error: only **Add tag** creates tags.
+
+**Add tag** puts a tag on the mail a rule matches: `tag mail from nixihost with
+#servers`. To make a new tag, type its name after `#` in the description, or in the
+form's **Tag** row, and choose **+ create tag** in the list. The tag is created when
+you save the rule, in every account the rule covers. From then on it is in the tag
+lists, search finds it (`#servers`), and you can change its name and color under
+**Tag names and colors**. The tag is stored on the mail server as an IMAP keyword, so
+the server must allow new keywords; another mail app may show the keyword, where
+spaces are underscores, instead of the name. A rule can add IMAP tags only, not the
+`reply`, `urgent`, `important` and category tags that plugins set.
+
+The first rule that matches a message is normally the only one that runs on it. A
+rule that adds a tag is the exception: the rules after it still run, and can test for
+the tag it just added. Mail that was only tagged still counts as new mail.
 
 Type `#` in the description box to pick a tag from a list. Each tag shows in its
 own color, as on message rows; keep typing to narrow it, `↑`/`↓` choose,
@@ -372,7 +374,8 @@ and also matches a folder's display name. A name with spaces is written
 `!"My Folder"`. A `!name` that matches no folder is read as a new folder to
 create when the rule is saved, as before; a shortened `!rec` that exactly one
 folder starts with means that folder. A reminder at the bottom of the description
-box says that `#tag` and `!folder` bring up lists.
+box says that `#tag` and `!folder` bring up lists and that a new `#name` can be
+created.
 
 A saved rule matches a tag by its whole name, so a rule for `#git` does not catch
 `#github` mail. When you write a shortened `#git` in the description and exactly
@@ -399,7 +402,11 @@ Find it on the **Retention** tab of **Manage filters** (press `Tab`), or under
 
 - **Account** and **Folder**: the folder to clear out; it lists the account's
   folders as you type.
-- **Older than**: `14d`, `4w`, `6m` or `1y`. Whole days; a month is 30 days.
+- **Older than**: `14d`, `4w`, `6m` or `1y`. Days and weeks count days; months
+  and years are calendar months, so `6m` on 11 December means received before
+  11 June. The form shows that date as you type. A policy saved before months
+  were calendar months keeps its age in days and shows it as days, such as
+  `180d`; edit it to `6m` to switch.
 - **Then**: move to Trash, to Archive, or to a folder you pick. It must be a
   different folder, and it must exist.
 - **Keep**: starred mail and unread mail stay where they are. Both are on by
@@ -412,7 +419,8 @@ server for the old mail, so it covers messages TideMail never downloaded; an
 account with no server uses what is cached.
 
 Saving a policy shows a preview first: how many messages are older than the age,
-how many stay because they are starred or unread, and how many would move.
+with the exact day it counts back to ("received before 11 Jun 2026") so you can
+check the numbers with your server's own tools, how many stay because they are starred or unread, and how many would move.
 `Enter` or `y` moves them now and lets the policy run on its own from then on.
 Until you agree it never runs by itself, and changing its folder, age,
 destination, or protections asks again.
@@ -461,6 +469,23 @@ deleting, and moving messages still work. In the left pane:
 - `H` hides the selected folder (and its subfolders) from TideMail's sidebar
   only; nothing changes on the server. "Show hidden folders" in the command
   palette lists them again, marked `(hidden)`, and `H` on one unhides it.
+  After hiding or deleting the selected folder, TideMail loads the view now
+  highlighted in the sidebar.
+- "Include in Unified Inbox" (right-click a folder, or the command palette)
+  adds the folder's mail to the Unified Inbox, its unread count, Needs You, and
+  background sync, as if it were an inbox. The setting is local to TideMail;
+  nothing changes on the server. Included folders are marked `(in Unified)` in
+  the sidebar, and "Remove from Unified Inbox" takes one out again. The Inbox
+  itself is always included. In the Unified Inbox and the other mixed views, a
+  message that is not in an Inbox shows its folder's name (its last part, such
+  as `golang` for `Lists/golang`) before its date; Inbox messages, and your sent
+  mail in Waiting on Them, have no label. Waiting on Them and Snoozed gather
+  mail from every folder, so their rows can name any folder. Search results
+  already show `[account / folder]` after the subject, so they have no label.
+  Push accounts (`sync_minutes = 0`) watch only the
+  Inbox, so an account with an included folder also checks for new mail every
+  5 minutes. This is useful on WEB.DE, GMX and Mail.com, which put mail from
+  senders not in your address book into a separate `Unbekannt` folder.
 - `Shift+K` / `Shift+J` walk the selected folder up or down the tree one row at a
   time, and it is shown indented while it is inside a parent. Passing a sibling
   just reorders it (the order is local to TideMail). Moving onto an open folder
@@ -482,7 +507,24 @@ deleting, and moving messages still work. In the left pane:
   a `\Sent` subfolder) is inside it.
 
 The command palette has matching entries: New folder, Rename selected folder,
-Delete selected folder, Hide or unhide selected folder, and Show hidden folders.
+Delete selected folder, Hide or unhide selected folder, Include or remove
+selected folder in Unified Inbox, and Show hidden folders.
+
+### Emptying Trash and Junk
+
+Deleting messages you selected only reaches the copies TideMail downloaded, so
+after a big [retention](#retention) run Trash can hold far more than the list
+shows. To clear it, right-click **Trash** or **Junk** and choose **Empty Trash…**
+(or **Empty Junk…**), or use **Empty Trash or Junk** in the command palette with
+the folder selected. Only Trash and Junk can be emptied.
+
+TideMail asks the server how many messages the folder holds, including mail it
+never downloaded, and shows that number: "Permanently delete 1459 messages in
+Trash on the server? This can't be undone." `y` or `Enter` deletes them; `Esc`
+cancels. From 1,000 messages it asks once more, and only `y` confirms that
+second step. It deletes exactly the messages it counted, so mail that lands in
+the folder while the dialog is open stays. If the server renumbers the folder
+in the meantime, nothing is deleted. There is no key for this, on purpose.
 Creating a folder is also possible from the move picker with `n`.
 
 ### Finding a folder by typing
@@ -495,7 +537,10 @@ word or path segment, or an exact piece of the name) come first.
 
 - `G` opens **Go to folder**. It searches every account (with more than one
   account each result is prefixed with the account name) and skips hidden
-  folders unless hidden folders are shown. `Up`/`Down` (or `Ctrl+P`/`Ctrl+N`)
+  folders unless hidden folders are shown. The list starts with the views at
+  the top of the sidebar: Unified Inbox, Needs You, Waiting on Them and Snoozed,
+  leaving out any you turned off in Settings. So `G` then `Enter` opens the
+  Unified Inbox. `Up`/`Down` (or `Ctrl+P`/`Ctrl+N`)
   choose, `Enter` jumps to the folder in the sidebar, opening any collapsed
   account or parent folders on the way, and `Esc` cancels. The command palette
   has the same action, "Go to folder".
@@ -505,8 +550,8 @@ word or path segment, or an exact piece of the name) come first.
 
 ## Needs You
 
-**Needs You**, just below Unified Inbox in the sidebar, gathers the inbox
-messages across every account that need you: ones tagged as needing a reply,
+**Needs You**, just below Unified Inbox in the sidebar, gathers the messages in
+inboxes and included folders across every account that need you: ones tagged as needing a reply,
 urgent, or important. Its number is how many there are, read or not. Reading a
 message does not remove it; Needs You is about what still needs doing, not what
 is unread (`u` still narrows the list to unread mail).
@@ -541,10 +586,27 @@ one message appears under several folders, the delete also hides and then remove
 copies in All Mail, Sent Mail and labels, so it doesn't reappear when you open another
 folder. If the server never answers, it is restored
 after 90 seconds with a "timed out" error; the next sync shows its real state.
-Pending read/unread and destructive actions block conflicting operations on the
-affected messages; other messages remain interactive. Mailbox/account mark-all-read
+
+`d` moves a message to Trash when the account has one, and deletes it for good when
+you press it in Trash. To delete a message forever without it ever sitting in Trash,
+press `Alt+D` (or choose **Delete current message forever** in the command palette).
+TideMail asks first: "Delete this message forever?" Only `y` confirms; `Enter`, `n` and
+`Esc` cancel. After you confirm, the same six-second undo window runs (`Ctrl+Z`), and the
+pill reads `delete forever pending`. When the window ends the message is erased on the
+server and cannot be recovered. On most IMAP servers that is a `\Deleted` flag plus an
+expunge of that one message. Gmail needs one more step, because expunging from an
+ordinary Gmail folder only removes that label and leaves the message in All Mail: TideMail
+moves it to Trash, finds it there by its Message-ID and expunges it straight away, so it
+leaves nothing in Trash, All Mail or any label. A message with no Message-ID is not
+deleted this way on Gmail (TideMail reports it instead). If the Gmail move to Trash works
+but the erase fails, the message stays in Trash and the error says so. `Alt+D` does
+nothing in Drafts; use `d` there.
+You can delete, archive or move a message while its read/unread change is still being
+saved. A message with a delete, archive or move pending ignores other changes until that
+finishes; other messages remain interactive. Mailbox/account mark-all-read
 is blocked if a target mailbox has a pending read or destructive operation; retry
-after it finishes. While mark-all-read runs, its target mailboxes are reserved.
+after it finishes. While mark-all-read runs, its target mailboxes are reserved, and
+deleting, archiving or moving a message there shows "still marking this folder read".
 If a server-confirmed delete cannot be removed from the local cache, TideMail
 reports the cache error and keeps it hidden for this session. Later list reloads
 retry local cleanup without repeating the IMAP deletion.
@@ -564,6 +626,24 @@ Each delete, archive or move also writes two lines to the Logs pane: one when it
 server and one when it finishes, with how long the server work took and how long the app took to
 see the result. If a pill ever seems stuck, those two times show which side was slow.
 
+**Settings → Advanced → View Logs** shows the same pane full-screen, scrollable with
+`j`/`k` or the arrow keys. Press `c` to copy the whole log to the clipboard, or `s` to save it
+to a file — both in chronological order (oldest first), the opposite of the pane's newest-first
+display, and errors are marked with a leading `!` so they are easy to find. `s` opens the same
+folder browser attachments save to, starting in your downloads folder (see **Downloads folder**
+in Settings → General), so you can navigate to or select any folder; the file is
+`tidemail-logs-<timestamp>.txt` and never overwrites an existing one. If that folder doesn't
+exist, it saves straight to `tidemail-logs/` inside it instead of opening the browser. This log is the last 100 status-bar messages from this session, not the IMAP/IDLE sync
+diagnostics TideMail keeps on disk in `fetch.log`, next to `config.toml`
+(`~/.config/tidemail/fetch.log`; Windows: `%USERPROFILE%\.config\tidemail\fetch.log`).
+
+A folder's first sync also writes `fetch-start` when it begins and `fetch-state`
+once the server's message list has arrived (with how many messages and how long
+it took); an incremental sync writes `fetch-state` only when that step is slow.
+The normal `fetch` line is written when a sync ends, so a sync that never ends
+shows its last `fetch-start` or `fetch-state` line and nothing after it. Send
+that tail of `fetch.log` when reporting a sync that hangs.
+
 ## Waiting on Them
 
 **Waiting on Them**, below Needs You, lists conversations where you sent the
@@ -572,7 +652,8 @@ account. It is worked out from the conversation itself, not from plugins:
 nothing is classified and nothing goes online.
 
 - A conversation appears when its newest real message is from you (from any of
-  your configured accounts' addresses; display names don't count) and went to
+  your configured accounts' addresses, including their email aliases and
+  sending identities; display names don't count) and went to
   at least one other person. First messages count; a reply beforehand is not
   needed.
 - It leaves as soon as someone else's reply arrives, and returns when you
@@ -662,10 +743,6 @@ text placeholder such as `[image: Fall sale]`, and the message stays readable.
 Set `[display] images = "off"` to use placeholders everywhere, including on a
 graphics-capable terminal.
 
-Images supplied as MIME parts stay local even when their Content-Location is
-an HTTPS URL. If a previously loaded remote image has left the image cache,
-press `i` again when prompted to reload it.
-
 To always load remote images from a sender you trust (a newsletter, say),
 press `I` (Shift+I) in the content pane. TideMail loads this message's images
 and adds the sender's address to `[display] trusted_image_senders` in
@@ -694,15 +771,19 @@ Trust is checked for each message on its own sender, so in a conversation with
 several senders only the trusted ones load automatically. Senders not on the
 list are unaffected: their remote images stay blocked until you press `i`.
 
+Images supplied as MIME parts stay local even when their Content-Location is
+an HTTPS URL. If a previously loaded remote image has left the image cache,
+press `i` again when prompted to reload it.
+
+Choose **Settings → Display → Reading → Images** (`Auto` or `Off`) and press
+`Ctrl+S` to save. The change takes effect immediately; remote images still require
+`i` to load. The setting also shows whether inline images are supported.
+
 Inside tmux, TideMail wraps its graphics escapes in tmux's passthrough, which needs
 `set -g allow-passthrough on` in `tmux.conf` (tmux 3.3+). Without it the images stay blank.
 TideMail's startup probe is not sent through passthrough, so inside tmux the terminal is
 recognised from the variables tmux inherited (for example `KITTY_WINDOW_ID`). If images stay
 blank even with passthrough on, set `TIDEMAIL_IMAGE_PROTOCOL=kitty` as described below.
-
-Choose **Settings → Display → Reading → Images** (`Auto` or `Off`) and press
-`Ctrl+S` to save. The change takes effect immediately; remote images still require
-`i` to load. The setting also shows whether inline images are supported.
 
 TideMail picks the graphics mode from your terminal's environment, and
 recognises Herdr automatically. If that finds nothing (for example inside another
@@ -718,8 +799,7 @@ and virtual placements. foot supports Sixel images, which this renderer does not
 use. Email text and attachment saving still work; pressing `i` does not enable
 image display in these terminals.
 
-Search covers mail TideMail has cached; press `Ctrl+G` in message search to
-ask your mail servers for older matches. The first sync fetches the 100
+Search only reaches mail TideMail has cached. The first sync fetches the 100
 most recent inbox messages and 25 messages from other folders, whose attachments
 can make each batch much larger. Moving down past the last message in a folder
 pulls the next 100 from the server, so you can page back as far as it goes.
@@ -734,4 +814,4 @@ target. Mail text drops bare carriage returns while retaining CRLF line breaks.
 
 ---
 
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/guide.md)

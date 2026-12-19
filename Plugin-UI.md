@@ -174,7 +174,7 @@ with `"preview": true` with a `preview` next to its screen:
             "palette": {"background": "#0b1d2a", "foreground": "#d7e3ee", "accent": "#4fb3d9"}}
 ```
 
-`palette` takes the same keys and rules as a [theme file](https://github.com/allisonhere/tidemail/wiki/Themes#your-own-themes)
+`palette` takes the same keys and rules as a [theme file](https://github.com/allisonhere/tidemail/blob/main/docs/themes.md#your-own-themes)
 (`background`, `foreground`, `accent` required; `muted`, `selection`, `surface`,
 `unread` optional; all `#rrggbb`). `id`, when present, is `user/<name>` of a
 saved theme.
@@ -279,4 +279,4 @@ through TideMail's own hardened store, which is why it lives in this repository.
 
 ---
 
-[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins/ui.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/plugins/ui.md)

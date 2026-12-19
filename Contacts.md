@@ -1,8 +1,15 @@
 # Contacts
 
 Press `C` to open Contacts. Press `n` to add someone, `f` to browse addresses
-found in your mail, `i` to import a vCard, or `x` to export `contacts.vcf`.
+found in your mail, `i` to import vCards, or `x` to export `contacts.vcf`.
 Select contacts with `Space`, then press `c` to write to them.
+
+In the import picker, choose a `.vcf` file, or choose the first row, **import
+every .vcf file in this folder**, to read a whole address book at once (a
+vdirsyncer or Nextcloud folder, for example). Subfolders are not searched. Press
+`.` to show hidden files and folders such as `~/.contacts`. A card with no email
+address cannot be saved, so the import tells you how many it skipped, and a
+file that cannot be read is counted without stopping the rest.
 
 Compose suggestions show saved contacts before addresses gathered from your
 mail. A name containing a comma, such as "Doe, John", is inserted in quotes so
@@ -17,13 +24,6 @@ organizations, titles, and notes. Adding or importing an address you already
 saved fills in missing details but never blanks a saved name; edit the contact
 to clear it.
 
-In the import picker, choose a `.vcf` file, or choose the first row, **import
-every .vcf file in this folder**, to read a whole address book at once (a
-vdirsyncer or Nextcloud folder, for example). Subfolders are not searched. Press
-`.` to show hidden files and folders such as `~/.contacts`. A card with no email
-address cannot be saved, so the import tells you how many it skipped, and a
-file that cannot be read is counted without stopping the rest.
-
 ---
 
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/guide.md)

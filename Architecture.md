@@ -4,13 +4,6 @@ A map of the packages and the main flows between them. For user-facing
 behaviour see [`guide.md`](https://github.com/allisonhere/tidemail/wiki/Home); for contribution rules see
 [`../CONTRIBUTING.md`](https://github.com/allisonhere/tidemail/blob/main/CONTRIBUTING.md) and [`../AGENTS.md`](https://github.com/allisonhere/tidemail/blob/main/AGENTS.md).
 
-## Message UID safety
-
-Message UIDs passed to `mailcore` must be greater than zero. Fetch, read/star,
-move, and delete operations reject zero before sending an IMAP command. Batches
-containing zero are rejected in full, so valid messages in the batch stay
-unchanged. UID zero never means “newest message” in these operations.
-
 ## Packages
 
 | Package | Responsibility |
@@ -23,10 +16,10 @@ unchanged. UID zero never means “newest message” in these operations.
 | `internal/smtp` | Message assembly (including attachments) and SMTP/STARTTLS sending with password or XOAUTH2 auth. |
 | `mailcore` | Small public Go API over TideMail's IMAP and SMTP internals for the separate Android repository's Go bridge. It exposes connection settings, mailbox/message projections, and the mail operations Android uses; credential storage and UI state stay with Android. |
 | `internal/auth` | Google and Microsoft OAuth flows and token refresh. |
-| `internal/config` | Config file load/save, account IDs, and secret storage in the system keyring (`TIDEMAIL_DISABLE_KEYRING` opts out). |
+| `internal/config` | Config file load/save, account IDs, sending addresses (aliases and `[[account.identity]]` identities: `SendingAddresses`, `ForSender`), and secret storage in the system keyring (`TIDEMAIL_DISABLE_KEYRING` opts out). |
 | `internal/attachopen` | Opening one attachment with the default application: the risk assessment (what asks first), the private staging directory, cleanup, and the launcher. |
 | `internal/retention` | Policies that move mail out of a folder once it is old: the IMAP age search, the capped batched move under UIDVALIDITY, the preview, and the history. It never deletes. |
-| `internal/filter` | Deterministic mail rules: conditions on headers, body, attachments, and tags (matched exactly; IMAP tags by keyword), a field and action registry that validation, the AI prompt and the manual rule form share, and the `#tag` / `!folder` references the prompt resolves. |
+| `internal/filter` | Deterministic mail rules: conditions on headers, body, attachments, and tags (matched exactly; IMAP tags by keyword), a field and action registry that validation, the AI prompt and the manual rule form share, and the `#tag` / `!folder` references the prompt resolves. The first matching rule ends the run for a message, except that an `add_tag` rule lets later ones run (`matchRules` in `internal/ui`). |
 | `internal/ai` | Summary providers: Claude, OpenAI, Gemini, and Ollama. |
 | `internal/plugin` | Experimental plugins: discovers plugins under the config dir, validates `plugin.toml`, runs one JSON request/response per process, enforces the `message_metadata`, `annotations`, and read-only query permissions, validates annotations before handing them to an `AnnotationStore`, and drives report rounds (`report.go`), validating every query (`query.go`) before a `QueryExecutor` runs it. It also validates declarative screens (`screen.go`, `jsoncheck.go`: strict JSON, limits, ids) and builds terminal hand-over commands with a content fingerprint (`terminal.go`). It does not import `internal/db`; `internal/ui/plugins.go` adapts the database and holds the manual UI hooks and the annotation cache, `internal/ui/plugin_screen.go` runs screen sessions (one call per key press, stale replies dropped), `internal/ui/plugin_terminal.go` the approval and launch, and `internal/ui/tags.go` draws annotation tags. See [`plugins.md`](https://github.com/allisonhere/tidemail/wiki/Plugin-overview) and the Plugin API v1 docs in [`plugins/`](https://github.com/allisonhere/tidemail/wiki/Plugin-API). |
 | `internal/pgpmail` | PGP/MIME and inline-PGP structure for received mail: finds the encrypted or signed part (exact signed bytes included) and decodes it layer by layer through a plugin's `message.decode`. Pure MIME work, no cryptography; the plugin does that. Outgoing PGP/MIME is assembled in `internal/smtp/protection.go` and protected by `mailapp.Protect` before a message is queued. |
@@ -36,8 +29,9 @@ unchanged. UID zero never means “newest message” in these operations.
 | `internal/termimage` | Terminal graphics: protocol detection, cell geometry, and the Kitty Unicode-placeholder backend. |
 | `internal/clipboard` | System clipboard access. |
 | `internal/omarchy` | Reads the active Omarchy desktop palette for the matching theme. |
+| `internal/appearance` | Reads the desktop light/dark preference (`org.freedesktop.appearance` `color-scheme`) from the freedesktop Settings portal over D-Bus and watches `SettingChanged`, for the `match-system` theme (`internal/ui/theme_system.go`). |
 | `internal/themefile` | Custom theme files: strict parsing and canonical writing of `themes/*.toml`, and a descriptor-based store that never follows symlinks or blocks on special files. It does not import `internal/ui`; the UI turns a validated spec into a theme. |
-| `internal/update` | Release checks, verified downloads, and system-package detection for in-app updates. |
+| `internal/update` | Release checks, verified downloads, and system-package detection for in-app updates; packaged builds defer to the package manager. |
 | `cmd/editortest`, `cmd/kittytest` | Manual test harnesses for the editor and Kitty graphics. |
 
 Shared UI primitives come from the separate `github.com/allisonhere/tideui`
@@ -58,17 +52,45 @@ defined mostly in `internal/ui/msgs.go`. `Model.Update` wraps the main
 results to `internal/db`. `internal/ui/idle.go` and `internal/imap/idle.go`
 handle push via IMAP IDLE.
 
+Each sync also reconciles the cache with the server's flags and removals, which
+the additive SINCE fetch cannot see. `imap.Client.SyncState` compares the
+mailbox's UIDNEXT, EXISTS and (with CONDSTORE) HIGHESTMODSEQ from SELECT with the
+token recorded after the last applied sync (`mailboxes.sync_*`,
+`db.SyncToken`). An unchanged mailbox costs one SELECT. With CONDSTORE, a changed
+one fetches only the arrivals and flag changes, in a single
+`FETCH 1:* (UID FLAGS) (CHANGEDSINCE n)`. A removal cannot be named without
+QRESYNC, so a message count that arrivals do not explain, a UIDVALIDITY change, a
+manual sync, or a due periodic check takes the full `FETCH 1:* (UID FLAGS)`
+snapshot and drops cached mail missing from it. The periodic check is every five
+minutes without CONDSTORE, where a flag change moves no counter, and every six
+hours with it. The token is recorded only after every step applying the state
+succeeded, and cleared with the cache.
+
 ### Sending
 
 Compose (`internal/ui/compose.go`) hands messages to the outbox
 (`internal/ui/outbox.go`, `internal/db/outbox.go`), which supports undo send
 and scheduled send before `internal/smtp` delivers them.
 
+The From picker lists each account's `SendingAddresses()`: its aliases, then
+its identities. Compose sends with `AccountConfig.ForSender(from)`, which sets
+From and, for an identity, its signatures, so `mailapp.PrepareCompose` puts the
+right signature at the `⁂` marker before the message is queued; the outbox and
+delivery never see signatures. `OutboxMessage` checks a queued sender against
+the same `SendingAddresses()`. The account form keeps identities in its own
+state (`internal/ui/account_identities.go`) and writes them back on save.
+
 ### Android bridge
 
 The separate, private `tidemail-android` repository builds a gomobile AAR from its Go
 bridge. That bridge imports `mailcore` from a pinned TideMail revision; it does
-not import `internal/*` or ship Android app code in this repository.
+not import `internal/*` or ship Android app code in this repository. For a phone's
+network, `mailcore`'s list fetches download only what a list row shows (envelope,
+flags and the opening of the text, never bodies or attachments), `RefreshMailbox`
+downloads nothing for mail the caller already holds, `FetchReadableMessage` leaves
+the attachments of a large message on the server until `FetchAttachment` asks for
+one, and `mailcore.Pool` keeps one signed-in connection per account for the bridge
+to reuse.
 
 ### Rendering a message
 
@@ -169,7 +191,8 @@ segments so the row background survives. `display.tag_ends` picks the pill
 ends (square padding, rounded Nerd Font caps drawn in the pill color, or
 none); layout counts their width. Colors resolve per semantic key
 (`reply`, `urgent`, `important`, `category`, `category.<name>`): the user's
-`display.tag_colors` override, then the theme's value (`themeTagPalettes`, or
+`display.tag_colors` override (grayed on monochrome themes, then fitted to the row it is drawn on by `fitTagColor`), then
+the theme's value (`themeTagPalettes`, or
 one derived from the theme's colors), then TideMail's fallback; invalid values
 are skipped. No plugin text is ever used as a style.
 
@@ -209,7 +232,9 @@ Rendering reads a cached status snapshot.
 ### Expandable conversation rows
 
 `conversation.BuildThreads` remains the shared header-based grouping engine.
-`ui.rebuildMessageThreads` ranks its UI copy using the active message ordering;
+`ui.rebuildMessageThreads` keeps each conversation's members oldest first, so the
+parent is always the oldest message (newest first with `conversation_newest_parent`), and ranks the conversations using the active
+message ordering (each by its first-ranked member);
 `messageRows` references each visible real email by thread/member index. Member
 zero is the parent; expanded children omit it. Session-local `expandedMessages`
 tracks member database IDs rather than unstable union-find root keys. Expansion
@@ -245,7 +270,11 @@ Qualification never refers to a specific plugin.
 Trash, Junk, and Drafts; the existing `buildMessageThreads` groups them by
 Message-ID, In-Reply-To, and References (no subject matching); and a thread
 qualifies when its newest meaningful message (not a draft, not from a robot) is
-from one of the user's configured addresses and went to someone else. Refreshes
+from one of the user's configured addresses (each account's login and From,
+plus its aliases and identities) and went to someone else, and was
+sent at or after the `waiting_since` setting (`db.WaitingSince`), which a fresh
+database sets to its creation time so first-sync Sent history never starts a
+wait; a database that already had messages leaves it unset. Refreshes
 are coalesced (one computation at a time, one queued) and run after every sync,
 at startup and account changes, after archive/delete/move, and after Stop or
 Resume; a successful send triggers a sync of that account's Sent folder, so
@@ -332,7 +361,7 @@ Thunderbird's default labels. Message membership remains in `messages.flags`;
 `mail_tags` stores account-specific display names and colors. A one-time backfill
 registers keywords already present in the cache without changing their membership.
 
-The existing full-mailbox state reconciliation updates keywords even on old mail
+The state reconciliation (full snapshot, or CONDSTORE changes) updates keywords even on old mail
 outside the incremental body fetch. `internal/imap.SetKeyword` checks UIDVALIDITY
 and permanent flags, changes one keyword with additive or removal STORE, and
 fetches the confirmed result. The UI holds the account session lock through the
@@ -347,9 +376,6 @@ account-specific definitions, including a normalized name for case-insensitive
 Unicode prefixes. Search versions reject results captured before a tag edit;
 message-list refreshes reload flags after local edits to avoid restoring stale
 assignments. AI annotations and classification overrides remain independent.
-
----
-
 
 ### Draft persistence and incremental bodies
 
@@ -381,10 +407,15 @@ flight and retains undo history until restoration is acknowledged successfully.
 Account deletion removes the account's FTS rows before cascading cached-message
 deletion, within one transaction. SQLite DSNs apply foreign-key enforcement,
 `busy_timeout(5000)`, and WAL to each physical connection, including replacements
-after `driver.ErrBadConn`. Filesystem paths are escaped as SQLite file URIs;
-existing SQLite file URIs and in-memory databases remain supported.
+after `driver.ErrBadConn`. Filesystem paths are escaped as SQLite file URIs
+with an empty authority (`file:///C:/...` on Windows), so a drive letter is
+never read as a host; existing SQLite file URIs and in-memory databases remain
+supported.
 
 OAuth transport gates run before IMAP/SMTP plaintext dialing and token refresh.
 SMTP XOAUTH2 also rejects `ServerInfo.TLS == false` before constructing the bearer
 response. Implicit TLS on port 465 remains independent of the STARTTLS setting.
-[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/architecture.md)
+
+---
+
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/architecture.md)

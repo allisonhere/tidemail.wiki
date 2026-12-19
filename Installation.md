@@ -48,6 +48,18 @@ man page, desktop entry, and icon, and adds `secret-tool`, `xdg-open`, and
 `nix develop` opens a shell with Go, gopls, golangci-lint, and delve for
 working on TideMail.
 
+## openSUSE
+
+TideMail is in the openSUSE Tumbleweed repository:
+
+```bash
+sudo zypper install tidemail
+```
+
+The package includes the man page, desktop entry, and icon. Update it with
+`sudo zypper update tidemail` (or a normal `zypper dup`), not the in-app
+updater.
+
 ## Windows (experimental)
 
 Download `tidemail-windows-x86_64.zip` (or `tidemail-windows-aarch64.zip` on
@@ -96,4 +108,4 @@ go build -o tidemail .
 
 ---
 
-[Source in TideMail at `8c8e0ca`](https://github.com/allisonhere/tidemail/blob/8c8e0ca3ec198078667d704724d078e1fc1497a6/docs/guide.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/guide.md)

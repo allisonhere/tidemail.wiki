@@ -61,7 +61,7 @@ Small, tested example plugins are in
 [`examples/plugins/example/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/example),
 [`examples/plugins/analytics/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/analytics) (a report) and
 [`examples/plugins/screen/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/screen) (a screen). The
-first-party [Theme Studio](https://github.com/allisonhere/tidemail/wiki/Themes#theme-studio) is in
+first-party [Theme Studio](https://github.com/allisonhere/tidemail/blob/main/docs/themes.md#theme-studio) is in
 [`examples/plugins/theme-studio/`](https://github.com/allisonhere/tidemail/blob/main/examples/plugins/theme-studio). A
 GnuPG plugin that decrypts, verifies, signs and encrypts mail is in
 [`plugins/pgp` in the plugins repository](https://github.com/allisonhere/tidemail-plugins/tree/main/plugins/pgp).
@@ -83,4 +83,4 @@ the code, so keep them in step when the protocol changes.
 
 ---
 
-[Source in TideMail at `8dcdf4a`](https://github.com/allisonhere/tidemail/blob/8dcdf4a81e6f5a5c17409a746f6afb33721b6b34/docs/plugins.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/plugins.md)

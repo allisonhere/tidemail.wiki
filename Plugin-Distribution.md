@@ -118,4 +118,4 @@ asks for. There is no signature scheme yet.
 
 ---
 
-[Source in TideMail at `b53bf46`](https://github.com/allisonhere/tidemail/blob/b53bf466110fc759652c6ef88c8ebfcf3c799f95/docs/plugins/distribution.md)
+[Source in TideMail at `ff64821`](https://github.com/allisonhere/tidemail/blob/ff6482114bc330ca3741febf4a1437f4a3e01089/docs/plugins/distribution.md)
