@@ -84,12 +84,5 @@ These screenshots use fictional accounts and mail from TideMail’s bundled demo
 
 *Saved themes appear in the theme picker, in their own group.*
 
-### Contacts
-
-![TideContacts People view inside TideMail with recent correspondence](https://raw.githubusercontent.com/wiki/allisonhere/tidemail/images/plugin-tidecontacts-people.png)
-
-*The TideContacts plugin gives TideMail a shared address book. The screenshot uses fictional demo data.* [TideContacts](Catalog-TideContacts).
-
----
 
 Captured on November 16, 2026, from TideMail source revision `81d9093`, using Kitty with true color. The plugin screenshots were rendered from a tmux session instead of Kitty, with the same kind of demo data. Screens may differ by release, terminal size, theme, and settings. Demo data comes from [`cmd/demoseed`](https://github.com/allisonhere/tidemail/tree/main/cmd/demoseed).
