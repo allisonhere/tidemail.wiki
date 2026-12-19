@@ -1,6 +1,10 @@
 # TideMail wiki
 
-TideMail is a keyboard-first email client for the terminal. Start with [installation](Installation), then [set up your first account](First-run). Browse the [screenshots](Screenshots) for a visual tour, or see the [repository README](https://github.com/allisonhere/tidemail) for a feature overview.
+TideMail is a keyboard-first email client for the terminal. Browse the [screenshots](Screenshots) for a visual tour, or see the [repository README](https://github.com/allisonhere/tidemail) for a feature overview.
+
+**New here? Start with [Getting started](Getting-started).** It walks you through installing TideMail, adding your email account, and sending your first message, one step at a time, with pictures. No experience with terminals is needed.
+
+Already comfortable with terminals and mail servers? Go straight to [installation](Installation) and [first run](First-run).
 
 ![TideMail unified inbox with account folders, message tags and a reading pane](https://raw.githubusercontent.com/wiki/allisonhere/tidemail/images/inbox.png)
 
@@ -8,6 +12,7 @@ TideMail is a keyboard-first email client for the terminal. Start with [installa
 
 ## Use TideMail
 
+- [Getting started](Getting-started): a step-by-step guide for beginners
 - [Install TideMail](Installation) and [set up an account](First-run)
 - [Read and organize mail](Reading-and-organizing-mail)
 - [Write mail](Writing-mail) and [manage contacts](Contacts)

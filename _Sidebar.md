@@ -1,6 +1,7 @@
 **Use TideMail**
 
 - [Home](Home)
+- [Getting started](Getting-started)
 - [Screenshots](Screenshots)
 - [Installation](Installation)
 - [First run](First-run)
